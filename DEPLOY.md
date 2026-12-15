@@ -110,16 +110,17 @@ GitHub puede retrasar unos minutos las ejecuciones programadas en horas de mucha
 
 **Orientación izquierda ↔ derecha.** No necesita nada: viene de `config/leans.toml`. Revisa las etiquetas marcadas como estimación y corrige las que no compartas; tras cambiarlas, `git push` y se publican en la siguiente ejecución.
 
-**Traducción en el navegador.** Tampoco necesita nada. En Chrome/Edge de escritorio traduce en el propio equipo; en el resto, la persona puede activar en *Ajustes* la traducción en línea (MyMemory) o abrir la noticia traducida con Google.
+**Traducción en el navegador.** No necesita nada. Se usa para lo que el servidor aún no ha traducido: en Chrome/Edge de escritorio traduce en el propio equipo; en el resto, la persona puede activar en *Ajustes* la traducción en línea (MyMemory) o abrir la noticia traducida con Google.
 
-**Traducción ya hecha en los datos** (opcional; así los titulares llegan traducidos a cualquier dispositivo):
+**Traducción hecha en el servidor** (activa por defecto; así los titulares y resúmenes llegan traducidos a cualquier dispositivo, sin cuentas ni claves):
 
-1. Elige proveedor y crea una clave: **DeepL API Free** (tope mensual gratuito; consulta el vigente en tu cuenta) o un servidor **LibreTranslate**.
-2. Guarda la clave como secreto: repositorio → **Settings** → **Secrets and variables** → **Actions** → *New repository secret* con el nombre `TRANSLATE_API_KEY` (o con `gh secret set TRANSLATE_API_KEY`). No la pongas nunca en un fichero.
-3. En `config/settings.toml`, sección `[translate]`, pon `provider = "deepl"` (o `"libretranslate"` y su `endpoint`). Ajusta `monthly_chars` por debajo de tu plan: al llegar al tope se deja de traducir ese mes y se avisa en el registro.
-4. `git commit -am "Activo traducción" && git push`.
-
-Solo se traducen los titulares más relevantes de cada país y conflicto (`per_scope`) y cada uno **una sola vez** (se guarda en la caché de Actions). Si el proveedor falla o se agota la cuota, la actualización continúa sin traducciones: nunca se interrumpe por esto.
+- Se hace en cada ejecución de Actions con el modelo abierto **M2M100 418M** (licencia MIT) a través de CTranslate2, en la CPU del ejecutor. **La primera ejecución tras publicar el cambio es más lenta** (unos 10–20 minutos): descarga el modelo (~2 GB), lo convierte a formato ligero (~0,5 GB) y lo guarda en la caché de Actions con la clave `m2m100-418m-int8-v1`. Las siguientes lo restauran en segundos.
+- Cada ejecución traduce, en orden de relevancia, todo lo que pueda en `time_budget_seconds` (420 s por defecto) y guarda lo hecho en `.cache/translations.json`. Lo que quede pendiente se hace en la siguiente actualización, así que **tarda uno o dos días en estar casi todo traducido**; después solo hay que traducir lo nuevo.
+- Mira el resultado en la pestaña **Actions** → la ejecución → *Summary* → «Traducción de titulares y resúmenes»: motor usado, nuevas, en caché, rechazadas, pendientes y titulares/resúmenes por idioma.
+- **Nunca bloquea la publicación**: los pasos de traducción tienen `continue-on-error`, un tiempo máximo propio y, si la conversión del modelo falla, no se reintenta más de una vez al día. Si no hay modelo, se publica lo que ya estuviera traducido.
+- Para ajustar la velocidad o la calidad: `beam_size` (1 = más rápido, 4 = algo mejor) y `time_budget_seconds` en `[translate]`. Para apagarla: `provider = ""`. Para empezar de cero, borra las cachés desde Actions → *Caches*.
+- **Si cambias de modelo**, cambia también la clave `m2m100-418m-int8-v1` en el workflow (y `name` en `scripts/atlas/translate.py`), o seguirá restaurándose el modelo viejo.
+- Licencia: se eligió M2M100 (MIT) y no NLLB-200 porque este último tiene licencia CC-BY-NC (no comercial).
 
 ## Dominio propio (opcional)
 

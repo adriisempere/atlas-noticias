@@ -23,7 +23,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -43,10 +43,80 @@ jobs:
 
       - name: Descargar y procesar noticias
         # Termina con error (y NO se despliega) si no se obtiene ninguna noticia: así la web conserva la última versión buena.
-        env:
-          # Opcional: solo se usa si activas [translate] en config/settings.toml (ver DEPLOY.md).
-          TRANSLATE_API_KEY: ${{ secrets.TRANSLATE_API_KEY }}
         run: python scripts/fetch_news.py --summary "$GITHUB_STEP_SUMMARY" -v
+
+      # ── Traducción de titulares y resúmenes (M2M100, modelo abierto con licencia MIT, en la CPU de Actions) ──
+      # Es un extra: ningún paso de esta parte puede impedir que se publiquen las noticias (continue-on-error).
+      # El modelo se convierte UNA vez (~10 min) y se guarda en la caché de Actions; después solo se restaura.
+      - name: Restaurar el modelo de traducción
+        id: model
+        uses: actions/cache/restore@v4
+        with:
+          path: .models
+          key: m2m100-418m-int8-v1
+
+      # Si la conversión falla, se anota para no reintentarla (ni retrasar la publicación) más de una vez al día.
+      - name: Comprobar intentos fallidos de hoy
+        id: today
+        if: steps.model.outputs.cache-hit != 'true'
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Restaurar la marca de conversión fallida
+        id: failed
+        if: steps.model.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .convert-failed
+          key: m2m100-convert-failed-${{ steps.today.outputs.day }}
+
+      - name: Convertir el modelo de traducción (solo la primera vez)
+        id: convert
+        if: steps.model.outputs.cache-hit != 'true' && steps.failed.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install --quiet "transformers>=4.41,<5" sentencepiece ctranslate2
+          tmp="$(mktemp -d)"
+          ct2-transformers-converter --model facebook/m2m100_418M --output_dir "$tmp/model" --quantization int8
+          python - "$tmp/model" <<'PY'
+          import sys
+          from transformers import M2M100Tokenizer
+          M2M100Tokenizer.from_pretrained("facebook/m2m100_418M").save_pretrained(sys.argv[1])
+          PY
+          test -s "$tmp/model/model.bin"
+          mkdir -p .models
+          mv "$tmp/model" .models/m2m100_418m_int8
+          du -sh .models
+
+      - name: Guardar el modelo convertido en la caché
+        if: steps.convert.outcome == 'success' && hashFiles('.models/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .models
+          key: m2m100-418m-int8-v1
+
+      - name: Anotar que la conversión falló hoy
+        if: steps.convert.outcome == 'failure' || steps.convert.outcome == 'cancelled'
+        continue-on-error: true
+        run: mkdir -p .convert-failed && date -u > .convert-failed/when
+
+      - name: Guardar la marca de conversión fallida
+        if: steps.convert.outcome == 'failure' || steps.convert.outcome == 'cancelled'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .convert-failed
+          key: m2m100-convert-failed-${{ steps.today.outputs.day }}
+
+      - name: Traducir titulares y resúmenes
+        # Si no hay modelo o algo falla, se publican igualmente las traducciones guardadas de ejecuciones anteriores.
+        continue-on-error: true
+        timeout-minutes: 14
+        run: |
+          python -m pip install --quiet "transformers>=4.41,<5" sentencepiece ctranslate2 || echo "::warning::No se pudieron instalar las librerías de traducción"
+          python scripts/translate_news.py --summary "$GITHUB_STEP_SUMMARY" -v
 
       - name: Versionar la caché del navegador
         run: sed -i "s/__BUILD__/${GITHUB_SHA::10}/" site/sw.js

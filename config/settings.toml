@@ -38,20 +38,20 @@ search_window    = "3d"       # ventana temporal de las búsquedas (when:3d)
 max_per_host     = 3
 
 [translate]
-# Traducción de titulares durante la actualización. Está APAGADA: déjala así si te basta con la traducción
-# del navegador (botón «Traducir» en la web). Para activarla:
-#   1. elige proveedor:  "deepl" (plan gratuito con tope mensual) o "libretranslate" (servidor propio o de pago);
-#   2. guarda la clave como «secret» del repositorio con el nombre de api_key_env (nunca en este fichero);
-#   3. para libretranslate indica también endpoint = "https://tu-servidor".
-# Solo se traducen los titulares más relevantes de cada país/conflicto y cada uno una sola vez (caché).
-provider        = ""                    # "", "deepl" o "libretranslate"
-target          = "es"                  # idioma de destino
-api_key_env     = "TRANSLATE_API_KEY"   # variable de entorno con la clave
-endpoint        = ""                    # opcional en deepl (se deduce de la clave); obligatorio en libretranslate
-per_scope       = 12                    # titulares a traducir por país, por conflicto y en la portada mundial
-monthly_chars   = 400000                # tope mensual de caracteres enviados (protege el plan gratuito)
-batch_size      = 40                    # titulares por petición
-timeout_seconds = 20
+# Traducción de titulares y resúmenes a los idiomas de la interfaz (se ejecuta en GitHub Actions, después de descargar
+# las noticias: scripts/translate_news.py). Usa un modelo abierto (M2M100 418M, licencia MIT) ejecutado en CPU:
+# no necesita cuentas, claves ni cuotas. El modelo se convierte una vez y se guarda en la caché de Actions.
+# La calidad es media: sirve para entender de qué va una noticia, no para citarla (la web siempre muestra el original).
+# Para apagarla, deja provider = "".
+provider            = "m2m100"      # "m2m100" o "" (apagada)
+targets             = ["es", "en", "fr", "de", "pt", "it"]   # idiomas de la interfaz (los mismos de site/js/lang)
+model_dir           = ".models/m2m100_418m_int8"
+per_scope           = 40            # titulares por país, conflicto y portada mundial (y por idioma), de mayor a menor relevancia
+summaries_per_scope = 20            # resúmenes por país/conflicto/mundo (los de mayor relevancia)
+max_segment_chars   = 220           # los resúmenes se parten en trozos de este tamaño
+time_budget_seconds = 420           # tiempo máximo de traducción por actualización; lo que falte se hace en la siguiente
+beam_size           = 2             # 1 = más rápido, 4 = algo mejor y más lento
+cache_days          = 5             # una traducción se olvida si lleva tantos días sin aparecer en las noticias
 
 [site]
 name    = "Atlas"

@@ -21,7 +21,6 @@ from . import __version__
 from .classify import classify
 from .cluster import cluster_articles, fold, relevance
 from .config import Config, Conflict, domain_of
-from .translate import Translator, apply_to_outputs
 from .feeds import (FeedError, article_id, canon_url, gnews_country_url, gnews_search_url,
                     http_get, parse_feed, truncate)
 
@@ -164,7 +163,7 @@ class Fetcher:
 
 class Pipeline:
     def __init__(self, cfg: Config, *, cache_dir=None, only: set[str] | None = None,
-                 now: float | None = None, getter=http_get, log=print, translator: Translator | None = None):
+                 now: float | None = None, getter=http_get, log=print):
         self.cfg = cfg
         self.now = now if now is not None else time.time()
         self.log = log
@@ -176,9 +175,6 @@ class Pipeline:
         self.gn_base = self.gn.get("base", "https://news.google.com/rss")
         self.gn_window = self.gn.get("search_window", "3d")
         self.fetcher = Fetcher(s, cache_dir, getter, log)
-        # traducción opcional de titulares (apagada si [translate].provider está vacío); su caché vive junto a la de feeds
-        self.translator = translator if translator is not None else Translator(
-            s, cache_path=(Path(cache_dir).parent / "translations.json") if cache_dir else None, now=self.now, log=log)
         only = set(only or ())
         upper = {o.upper() for o in only}
         self.only = only
@@ -598,10 +594,6 @@ class Pipeline:
                       "articles": len(all_ids)},
             "regions": self.cfg.regions, "countries": idx_countries, "world": world_info,
             "conflicts": idx_conflicts, "world_top": world_top}
-        try:
-            apply_to_outputs(self.translator, outputs, self.log)
-        except Exception as exc:          # la traducción es un extra: jamás debe impedir publicar las noticias
-            self.log(f"! [translate] se omite la traducción: {exc}")
         self.log(f"✓ {len(all_ids)} noticias únicas en {time.time() - t0:.0f} s · "
                  f"medios: {dict(summary)}")
         return outputs

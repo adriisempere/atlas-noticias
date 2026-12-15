@@ -35,7 +35,7 @@ config/*.toml ──► scripts/fetch_news.py ──► site/data/*.json ──�
 4. **Relevancia**: sube con el número de medios distintos que cuentan lo mismo, con la posición en la portada del medio y con la recencia (vida media de 18 h). No hay criterio editorial.
 5. **Conflictos**: cada medio pertenece a un bando; se filtran sus noticias por palabras clave del conflicto y, si un bando tiene pocas, se completa con búsquedas por medio.
 6. **Orientación**: `config/leans.toml` asigna a cada medio una etiqueta de la escala de 5 niveles y su base. El proceso la valida (los medios estatales no se pueden etiquetar) y la exporta en `sources.json`; la web la muestra y permite filtrar y comparar. No se calcula por contenido ni cambia la relevancia.
-7. **Traducción** (opcional en el proceso): si configuras DeepL o LibreTranslate, los titulares más relevantes de cada ámbito se traducen durante la actualización, una sola vez cada uno y con tope mensual. Si no, la web traduce en el navegador (ver abajo).
+7. **Traducción** (paso aparte, `scripts/translate_news.py`): con un modelo abierto (M2M100 418M, licencia MIT, ejecutado en la CPU de GitHub Actions: sin cuentas, claves ni cuotas) se traducen los titulares y resúmenes más relevantes de cada país, conflicto y portada a los seis idiomas de la interfaz (es, en, fr, de, pt, it). Va por orden de relevancia (titulares primero, luego resúmenes), con un tiempo máximo por ejecución y una caché, así que cada texto se traduce una sola vez y lo que falta llega en las siguientes actualizaciones. Si el modelo no está disponible o algo falla, se publican igualmente las noticias y las traducciones ya hechas. Lo que no llega traducido del servidor lo traduce la web bajo demanda (ver abajo).
 
 ## Probar en local
 
@@ -69,16 +69,19 @@ La validación (`--check-config`) avisa de referencias rotas, casillas repetidas
 **Orientación de un medio** (`leans.toml`): una línea por medio, `id = ["center-left", "editorial"]` (escala `left`, `center-left`, `center`, `center-right`, `right`; base `allsides`, `mbfc`, `editorial` o `estimate`).
 Para cambiar una etiqueta, edítala; para quitarla, borra la línea. Un medio estatal no admite etiqueta y `--check-config` lo rechaza. Las etiquetas se entienden dentro del contexto político de **cada país**.
 
-**Traducción en el servidor** (`settings.toml`, sección `[translate]`, apagada por defecto): `provider = "deepl"` o `"libretranslate"`, y la clave como *secret* `TRANSLATE_API_KEY` del repositorio (nunca en el fichero). Ver DEPLOY.md.
+**Idioma de la interfaz** (`site/js/lang/*.js`): seis diccionarios con las mismas claves (`tests/i18n.test.mjs` comprueba que ninguno pierde textos). Para añadir un idioma: copia `en.js`, tradúcelo, regístralo en `site/js/i18n.js` y en la precaché (`site/sw.js`), y añade su código a `targets` en `[translate]` si quieres titulares traducidos en el servidor.
+
+**Traducción en el servidor** (`settings.toml`, sección `[translate]`): activa por defecto (`provider = "m2m100"`; vacío la apaga). Se ajusta `targets`, `per_scope` (titulares por ámbito), `summaries_per_scope`, `time_budget_seconds` y `beam_size`. No usa claves. Ver DEPLOY.md.
 
 **Ajustes** (`settings.toml`): tiempos de espera, antigüedad máxima, topes por medio, umbral de agrupación, vida media de la relevancia.
 
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v      # feeds, fechas, agrupación, pipeline completo con servidor HTTP local, orientación, traducción del servidor
-node --test tests/filters.test.mjs tests/lean.test.mjs tests/translate.test.mjs tests/sw.test.mjs
-                                             # filtros y URL · orientación · traducción en el navegador · precaché del service worker
+python -m unittest discover -s tests -v      # feeds, fechas, agrupación, pipeline completo con servidor HTTP local, orientación, traducción del servidor (motor simulado)
+node --test tests/filters.test.mjs tests/lean.test.mjs tests/translate.test.mjs tests/sw.test.mjs tests/i18n.test.mjs
+                                             # filtros y URL · orientación · traducción en el navegador · precaché del service worker · idiomas de la interfaz
+python scripts/translate_news.py --engine fake   # ensayo local de la traducción del servidor (antepone «[es] » al texto; no usa el modelo)
 python tests/ui_check.py                     # Chrome headless: consola/CSP, desbordes, interacciones, orientación, traducción, PWA sin conexión (requiere playwright)
 ```
 
@@ -86,7 +89,8 @@ python tests/ui_check.py                     # Chrome headless: consola/CSP, des
 
 - **Las URL de los feeds se escribieron sin poder comprobarlas en vivo.** Algunos medios habrán cambiado su RSS: el primer despliegue mostrará cuáles en la pestaña **Fuentes** y en el resumen de la ejecución de Actions. Se corrigen en `config/sources.toml`.
 - **La orientación es orientativa y discutible.** Es una etiqueta por medio (no por artículo), fijada a mano y contextual a cada país; no mide veracidad ni calidad y «centro» no significa «neutral». Alrededor del 60 % de las etiquetas son **estimaciones propias** (la web lo indica): revísalas y corrígelas en `config/leans.toml`. Los medios estatales y buena parte de las agencias quedan «sin clasificar».
-- **La traducción es automática**: sirve para entender de qué va una noticia, no para citarla. La traducción local solo existe en Chrome y Edge de escritorio (la API `Translator`); en móvil, Firefox y Safari hay que activar la traducción en línea (MyMemory, que envía el titular a un tercero y tiene un límite diario) o usar el enlace a Google Traductor. Si configuras DeepL o LibreTranslate, los titulares más relevantes llegan ya traducidos.
+- **La traducción es automática y de calidad media**: sirve para entender de qué va una noticia, no para citarla (la web marca lo traducido y deja el original a la vista). El modelo del servidor es pequeño (418 M de parámetros): puede equivocarse con nombres propios, ironía o titulares muy comprimidos. Al principio solo estarán traducidas las noticias más relevantes; el resto llega en las siguientes actualizaciones. Lo que no venga traducido del servidor se traduce bajo demanda en el navegador: en Chrome y Edge de escritorio con la API `Translator` (en el propio equipo); en el resto hay que activar la traducción en línea (MyMemory, que envía el titular a un tercero y tiene un límite diario) o usar el enlace a Google Traductor.
+- **El modelo de traducción solo se ha podido probar en GitHub Actions**, no en el entorno donde se desarrolló: el código se comprueba con un motor simulado y con librerías simuladas, y el resultado real se revisa en el resumen de cada ejecución (pestaña Actions).
 - Los titulares se muestran en su idioma original; con la traducción activa, el original queda visible debajo.
 - Los bandos se asignan **por medio, no por contenido**. La etiqueta de tipo de medio describe propiedad y financiación, no veracidad.
 - Cuando se usa Google News como respaldo, el enlace pasa por un redireccionamiento de Google antes de abrir la web del medio.
