@@ -222,6 +222,9 @@ class PipelineE2E(unittest.TestCase):
         dyn = next(a for a in xx["articles"] if a["title"].startswith("Un medio regional"))
         self.assertTrue(dyn["source"].startswith("g-"))
         self.assertEqual(xx["sources"][dyn["source"]]["kind"], "unknown")
+        # Google News: sin resumen cuando solo trae el nombre del medio
+        self.assertTrue(all(a.get("summary", "x" * 40) != "Beta Diario" for a in xx["articles"]))
+        self.assertTrue(all(len(a.get("summary", "x" * 40)) >= 40 for a in xx["articles"] if a.get("via") == "gnews"))
         # categoría por URL/etiqueta
         eco = next(a for a in xx["articles"] if a["title"].startswith("Economía:"))
         self.assertEqual(eco["category"], "economia")

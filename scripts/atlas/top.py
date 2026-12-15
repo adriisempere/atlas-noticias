@@ -31,6 +31,7 @@ def global_relevance(*, n_sources: int, n_countries: int, pos: int, age_hours: f
 
 # Los sucesos que solo cuenta un país (o un medio) se incluyen únicamente para rellenar, y puntúan menos.
 TIER_FACTOR = {0: 1.0, 1: 0.5, 2: 0.3}
+VIA_FACTOR = 0.92
 
 
 def build_top(pool: list[dict], *, now: float, country_of: Callable[[dict], str], threshold: float = 0.30,
@@ -64,6 +65,8 @@ def build_top(pool: list[dict], *, now: float, country_of: Callable[[dict], str]
         for m in members:
             sc = global_relevance(n_sources=n_src, n_countries=n_ctry, pos=m.get("pos", 0),
                                   age_hours=(now - m["ts"]) / 3600, half_life=half_life)
+            if m.get("via"):                          # a igualdad de cobertura, encabeza el medio directo y no el enlace de Google News
+                sc *= VIA_FACTOR
             scored.append((round(sc * TIER_FACTOR[tier], 2), m))
         scored.sort(key=lambda x: -x[0])
         events.append({"tier": tier, "score": scored[0][0], "members": scored, "n_src": n_src, "n_ctry": n_ctry,

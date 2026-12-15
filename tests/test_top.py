@@ -117,6 +117,15 @@ class BuildTopTests(unittest.TestCase):
         self.assertEqual(self.pool, before)
         self.assertEqual(run([])[0], [])
 
+    def test_direct_outlet_leads_over_google_news_copy(self):
+        pool = [dict(art(1, "Huge flood hits river town as thousands evacuate overnight", "bbc", pos=1), via="gnews"),
+                art(2, "Huge flood hits river town, thousands evacuate overnight", "nyt", pos=1),
+                art(3, "Flood hits river town thousands evacuate overnight authorities say", "hindu", pos=1)]
+        arts, _ = run(pool, min_items=0)
+        self.assertNotIn("via", max(arts, key=lambda a: a["score"]))      # el principal es uno de los directos
+        self.assertEqual([a["id"] for a in arts if a.get("via")], ["a001"])
+        self.assertLess([a["score"] for a in arts if a["id"] == "a001"][0], min(a["score"] for a in arts if a["id"] != "a001"))
+
     def test_max_events(self):
         arts, st = run(self.pool, min_items=0, max_events=1)
         self.assertEqual(st["events"], 1)

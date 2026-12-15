@@ -244,6 +244,8 @@ class Pipeline:
             summary = truncate(summary, sum_chars)
             if fold(summary) == fold(title):
                 summary = ""
+            if via == "gnews" and len(summary) < 40:
+                summary = ""              # Google News solo trae «Titular  Medio»: al quitar el titular queda el nombre del medio, que no es un resumen
             real_sid, lang = sid, (src.lang if src else "en")
             a = {
                 "id": article_id(it["url"]), "title": title, "summary": summary, "url": it["url"],
