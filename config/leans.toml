@@ -1,0 +1,202 @@
+# Orientación editorial de los medios (eje izquierda ↔ derecha).
+#
+# Qué es y qué NO es
+#   · Es una etiqueta ORIENTATIVA sobre la línea editorial habitual de un medio, para que
+#     puedas comparar cómo cubren lo mismo medios de distinta sensibilidad. No mide veracidad
+#     ni calidad, y «centro» no significa «mejor» ni «neutral».
+#   · Es discutible por naturaleza: el eje izquierda/derecha cambia de un país a otro (un
+#     medio «de centro» en EE. UU. puede ser «de derechas» en Europa y viceversa), y una misma
+#     cabecera puede tener una sección de noticias más moderada que su sección de opinión.
+#     Aquí cada etiqueta se entiende DENTRO del contexto político de su propio país.
+#   · Sólo se etiqueta cuando hay una base razonable. Sin etiqueta («sin clasificar») quedan:
+#       - medios estatales (kind = "state"): en regímenes sin pluralismo, izquierda/derecha no
+#         describe nada y la validación NO permite etiquetarlos;
+#       - agencias y servicios públicos, salvo si hay una valoración externa publicada;
+#       - medios de los que no hay base suficiente.
+#
+# Escala (de izquierda a derecha):  left · center-left · center · center-right · right
+#
+# Base de cada etiqueta (segundo valor de cada línea):
+#   allsides  -> coincide con la valoración publicada por AllSides (panel de revisores de las
+#                tres sensibilidades; escala Left / Lean Left / Center / Lean Right / Right)
+#   mbfc      -> coincide con la valoración de Media Bias/Fact Check (escala left … right)
+#   editorial -> línea editorial descrita en fuentes académicas o enciclopédicas
+#                (estudios de prensa, Wikipedia, encuestas de audiencia del Reuters Institute…)
+#   estimate  -> estimación propia a partir de la línea editorial conocida; es la de menor
+#                confianza y la web lo indica. Corrígela libremente.
+#
+# Formato:   id_del_medio = ["lean", "base"]
+# Para cambiar una etiqueta basta con editar esta línea y volver a ejecutar el pipeline.
+# Para quitarla, borra la línea (el medio pasa a «sin clasificar»).
+
+[leans]
+
+# ───────────── Internacional ─────────────
+bbc_world       = ["center",       "allsides"]
+bbc_mundo       = ["center",       "estimate"]
+guardian_world  = ["center-left",  "mbfc"]
+npr_world       = ["center-left",  "allsides"]
+nyt_world       = ["center-left",  "allsides"]
+wapo_world      = ["center-left",  "allsides"]
+fox_world       = ["right",        "allsides"]
+skynews_world   = ["center",       "estimate"]
+reuters         = ["center",       "allsides"]
+cnn_intl        = ["center-left",  "allsides"]
+cnn_es          = ["center-left",  "estimate"]
+
+# ───────────── América ─────────────
+# Estados Unidos
+nyt_us             = ["center-left",  "allsides"]
+npr                = ["center-left",  "allsides"]
+wapo               = ["center-left",  "allsides"]
+cbsnews            = ["center-left",  "allsides"]
+abcnews            = ["center-left",  "allsides"]
+nbcnews            = ["center-left",  "allsides"]
+politico           = ["center-left",  "allsides"]
+propublica         = ["center-left",  "allsides"]
+latimes            = ["center-left",  "estimate"]
+huffpost           = ["left",         "estimate"]
+pbs                = ["center",       "estimate"]
+thehill            = ["center",       "estimate"]
+wsj                = ["center",       "allsides"]
+foxnews            = ["right",        "allsides"]
+nypost             = ["center-right", "allsides"]
+washingtonexaminer = ["center-right", "allsides"]
+nationalreview     = ["right",        "allsides"]
+# Canadá
+globeandmail    = ["center",       "estimate"]
+ctvnews         = ["center",       "estimate"]
+globalnews      = ["center",       "estimate"]
+torontostar     = ["center-left",  "editorial"]
+nationalpost    = ["center-right", "editorial"]
+# México
+jornada         = ["left",         "editorial"]
+animalpolitico  = ["center-left",  "estimate"]
+sinembargo      = ["center-left",  "estimate"]
+eluniversal_mx  = ["center",       "estimate"]
+milenio         = ["center",       "estimate"]
+excelsior       = ["center-right", "estimate"]
+# Colombia
+elespectador    = ["center-left",  "estimate"]
+lasillavacia    = ["center-left",  "estimate"]
+eltiempo        = ["center",       "estimate"]
+semana          = ["right",        "estimate"]
+# Perú
+larepublica_pe  = ["center-left",  "estimate"]
+elcomercio_pe   = ["center-right", "estimate"]
+# Brasil
+cartacapital    = ["left",         "editorial"]
+uol             = ["center-left",  "estimate"]
+folha           = ["center",       "estimate"]
+g1              = ["center",       "estimate"]
+estadao         = ["center-right", "estimate"]
+cnnbrasil       = ["center-right", "estimate"]
+gazetadopovo    = ["right",        "estimate"]
+# Chile
+elmostrador     = ["center-left",  "estimate"]
+biobio          = ["center",       "estimate"]
+cooperativa     = ["center",       "estimate"]
+latercera       = ["center-right", "estimate"]
+# Argentina
+pagina12        = ["left",         "editorial"]
+perfil          = ["center",       "estimate"]
+clarin          = ["center-right", "editorial"]
+lanacion_ar     = ["center-right", "editorial"]
+infobae         = ["center-right", "estimate"]
+ambito          = ["center-right", "estimate"]
+
+# ───────────── Europa ─────────────
+# Reino Unido
+guardian_uk     = ["center-left",  "mbfc"]
+newstatesman    = ["center-left",  "estimate"]
+independent     = ["center-left",  "estimate"]
+bbc_uk          = ["center",       "allsides"]
+skynews_uk      = ["center",       "estimate"]
+telegraph       = ["center-right", "estimate"]
+dailymail       = ["center-right", "allsides"]
+spectator       = ["right",        "estimate"]
+# Francia
+liberation      = ["left",         "editorial"]
+lemonde         = ["center-left",  "editorial"]
+vingtminutes    = ["center",       "estimate"]
+lefigaro        = ["center-right", "editorial"]
+# Alemania
+taz             = ["left",         "editorial"]
+sueddeutsche    = ["center-left",  "editorial"]
+spiegel         = ["center-left",  "estimate"]
+zeit            = ["center-left",  "estimate"]
+faz             = ["center-right", "editorial"]
+welt            = ["center-right", "estimate"]
+bild            = ["center-right", "editorial"]
+# España
+eldiario        = ["left",         "editorial"]
+publico_es      = ["left",         "editorial"]
+elpais          = ["center-left",  "editorial"]
+lavanguardia    = ["center",       "estimate"]
+veinteminutos   = ["center",       "estimate"]
+elconfidencial  = ["center",       "estimate"]
+elmundo         = ["center-right", "editorial"]
+elespanol       = ["center-right", "estimate"]
+abc_es          = ["right",        "editorial"]
+larazon         = ["right",        "estimate"]
+# Italia
+repubblica      = ["center-left",  "editorial"]
+ilfatto         = ["center-left",  "estimate"]
+corriere        = ["center",       "estimate"]
+lastampa        = ["center",       "estimate"]
+ilgiornale      = ["right",        "estimate"]
+# Portugal
+publico_pt      = ["center-left",  "estimate"]
+observador      = ["center-right", "estimate"]
+# Países Bajos
+volkskrant      = ["center-left",  "estimate"]
+nu_nl           = ["center",       "estimate"]
+telegraaf       = ["right",        "estimate"]
+# Suecia
+aftonbladet     = ["center-left",  "estimate"]
+dn_se           = ["center",       "estimate"]
+svd             = ["center-right", "estimate"]
+# Polonia
+tvn24           = ["center-left",  "estimate"]
+onet            = ["center",       "estimate"]
+rmf24           = ["center",       "estimate"]
+wpolityce       = ["right",        "estimate"]
+# Austria, Suiza, Grecia
+derstandard     = ["center-left",  "estimate"]
+nzz             = ["center-right", "editorial"]
+ekathimerini    = ["center-right", "estimate"]
+
+# ───────────── Oriente Próximo ─────────────
+# Israel (el eje izquierda/derecha se entiende aquí en clave del debate político israelí)
+mag972          = ["left",         "editorial"]
+haaretz         = ["left",         "editorial"]
+timesofisrael   = ["center",       "editorial"]
+ynet            = ["center",       "estimate"]
+jpost           = ["center-right", "editorial"]
+i24news         = ["center-right", "estimate"]
+israelhayom     = ["right",        "editorial"]
+
+# ───────────── Asia-Pacífico y África ─────────────
+# India y Pakistán
+thewire_in      = ["left",         "estimate"]
+thehindu        = ["center-left",  "estimate"]
+hindustantimes  = ["center",       "estimate"]
+indianexpress   = ["center",       "estimate"]
+ndtv            = ["center",       "estimate"]
+dawn            = ["center-left",  "estimate"]
+# Japón y Corea del Sur
+asahi           = ["center-left",  "estimate"]
+mainichi        = ["center-left",  "estimate"]
+yomiuri_en      = ["center-right", "estimate"]
+hankyoreh       = ["left",         "editorial"]
+koreaherald     = ["center",       "estimate"]
+koreatimes      = ["center",       "estimate"]
+koreajoongang   = ["center-right", "estimate"]
+# Oceanía
+guardian_au     = ["center-left",  "mbfc"]
+smh             = ["center-left",  "estimate"]
+newscomau       = ["center-right", "estimate"]
+nzherald        = ["center-right", "estimate"]
+# Sudáfrica
+dailymaverick   = ["center-left",  "estimate"]
+mg_za           = ["center-left",  "estimate"]

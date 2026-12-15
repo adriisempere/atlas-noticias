@@ -1,0 +1,59 @@
+# Ajustes generales del recolector de noticias.
+# Todo es editable; los valores por defecto están pensados para GitHub Actions (gratis).
+
+[fetch]
+timeout_seconds   = 15        # tiempo máximo por petición
+max_workers       = 16        # peticiones en paralelo (total)
+max_per_host      = 3         # peticiones en paralelo por dominio (educación con los medios)
+max_bytes         = 4000000   # tamaño máximo de un feed (4 MB)
+retries           = 1         # reintentos ante 429/5xx/timeouts
+max_total_seconds = 420       # tiempo máximo de toda la descarga; lo que falte se marca como "timeout"
+stale_hours       = 36        # si un feed falla, se reutiliza su última copia buena si tiene menos de esto
+user_agent        = "Mozilla/5.0 (compatible; AtlasNoticias/1.0; +https://github.com/adriisempere/atlas-noticias)"
+
+[content]
+max_age_days         = 7      # descarta noticias más antiguas
+max_items_per_feed   = 60     # noticias que se leen de cada feed
+summary_chars        = 280    # longitud máxima del resumen
+max_per_source       = 30     # tope de noticias por medio en cada país/conflicto (evita que uno domine)
+max_articles_country = 140    # tope de noticias por país
+max_articles_world   = 180
+max_per_side         = 90     # tope de noticias por bando en un conflicto
+
+[ranking]
+half_life_hours = 18          # una noticia pierde la mitad de su peso cada 18 h
+cluster_threshold = 0.30      # similitud mínima (0-1) para considerar que dos titulares son el mismo suceso
+max_cluster_hours = 72        # dos noticias separadas más de esto no se agrupan
+
+[google_news]
+# Google News RSS se usa solo como red de seguridad:
+#  - por país, si los medios propios aportan pocas noticias,
+#  - por medio, si su feed falla o viene vacío (búsqueda site:dominio),
+#  - en conflictos, para completar un bando si su feed aporta poco.
+enabled          = true
+base             = "https://news.google.com/rss"
+country_min_items = 14        # si un país tiene menos de estas noticias propias, se completa
+conflict_min_items = 8        # si un medio de un conflicto aporta menos, se completa con búsqueda
+search_window    = "3d"       # ventana temporal de las búsquedas (when:3d)
+max_per_host     = 3
+
+[translate]
+# Traducción de titulares durante la actualización. Está APAGADA: déjala así si te basta con la traducción
+# del navegador (botón «Traducir» en la web). Para activarla:
+#   1. elige proveedor:  "deepl" (plan gratuito con tope mensual) o "libretranslate" (servidor propio o de pago);
+#   2. guarda la clave como «secret» del repositorio con el nombre de api_key_env (nunca en este fichero);
+#   3. para libretranslate indica también endpoint = "https://tu-servidor".
+# Solo se traducen los titulares más relevantes de cada país/conflicto y cada uno una sola vez (caché).
+provider        = ""                    # "", "deepl" o "libretranslate"
+target          = "es"                  # idioma de destino
+api_key_env     = "TRANSLATE_API_KEY"   # variable de entorno con la clave
+endpoint        = ""                    # opcional en deepl (se deduce de la clave); obligatorio en libretranslate
+per_scope       = 12                    # titulares a traducir por país, por conflicto y en la portada mundial
+monthly_chars   = 400000                # tope mensual de caracteres enviados (protege el plan gratuito)
+batch_size      = 40                    # titulares por petición
+timeout_seconds = 20
+
+[site]
+name    = "Atlas"
+tagline = "Noticias del mundo, vistas desde los dos lados"
+demo    = false

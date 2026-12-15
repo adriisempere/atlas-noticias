@@ -1,0 +1,12 @@
+# datos generados (se crean en cada ejecución; no se versionan)
+site/data/
+.cache/
+
+# Python / editores / sistema
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

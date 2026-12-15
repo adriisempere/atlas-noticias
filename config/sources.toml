@@ -1,0 +1,506 @@
+# Registro de medios.
+#
+# Cada medio es una línea:   id = { name, country, lang, kind, site, feeds, [gnews] }
+#
+#   country : código ISO del país del medio ("INT" = organismo internacional)
+#   lang    : idioma principal de los titulares (es, en, fr, de, ...)
+#   kind    : propiedad/financiación (orientativo, ver "Cómo se clasifican" en la web)
+#               private     -> empresa privada
+#               public      -> servicio público con independencia editorial garantizada por ley
+#               state       -> propiedad o financiación estatal directa, independencia limitada o no garantizada
+#               agency      -> agencia de noticias
+#               independent -> medio sin ánimo de lucro, de suscriptores o en el exilio
+#   site    : web principal (se usa para la red de seguridad site:dominio de Google News)
+#   feeds   : lista de URLs RSS/Atom. Admite {url, category} para fijar la sección.
+#   gnews   : false para desactivar la red de seguridad de Google News en ese medio.
+#
+# Si un feed falla (cambian las URLs a menudo), el medio sigue apareciendo gracias a
+# la red de seguridad y el panel "Fuentes" de la web te dice cuál hay que corregir.
+
+[sources]
+
+# ───────────────────────── Internacional ─────────────────────────
+bbc_world      = { name = "BBC News (mundo)",  country = "GB",  lang = "en", kind = "public",  site = "https://www.bbc.com/news/world", feeds = ["https://feeds.bbci.co.uk/news/world/rss.xml"] }
+guardian_world = { name = "The Guardian (mundo)", country = "GB", lang = "en", kind = "private", site = "https://www.theguardian.com/world", feeds = ["https://www.theguardian.com/world/rss"] }
+aljazeera      = { name = "Al Jazeera English", country = "QA", lang = "en", kind = "state",   site = "https://www.aljazeera.com", feeds = ["https://www.aljazeera.com/xml/rss/all.xml"] }
+dw_en          = { name = "DW",                country = "DE",  lang = "en", kind = "public",  site = "https://www.dw.com/en", feeds = ["https://rss.dw.com/rdf/rss-en-all"] }
+france24_en    = { name = "France 24",         country = "FR",  lang = "en", kind = "public",  site = "https://www.france24.com/en", feeds = ["https://www.france24.com/en/rss"] }
+npr_world      = { name = "NPR (mundo)",       country = "US",  lang = "en", kind = "public",  site = "https://www.npr.org/sections/world", feeds = ["https://feeds.npr.org/1004/rss.xml"] }
+nyt_world      = { name = "The New York Times (mundo)", country = "US", lang = "en", kind = "private", site = "https://www.nytimes.com/section/world", feeds = ["https://rss.nytimes.com/services/xml/rss/nyt/World.xml"] }
+skynews_world  = { name = "Sky News (mundo)",  country = "GB",  lang = "en", kind = "private", site = "https://news.sky.com/world", feeds = ["https://feeds.skynews.com/feeds/rss/world.xml"] }
+euronews_en    = { name = "Euronews",          country = "FR",  lang = "en", kind = "private", site = "https://www.euronews.com", feeds = ["https://www.euronews.com/rss?format=mrss"] }
+un_news        = { name = "Noticias ONU (inglés)", country = "INT", lang = "en", kind = "public", site = "https://news.un.org", feeds = ["https://news.un.org/feed/subscribe/en/news/all/rss.xml"] }
+reuters        = { name = "Reuters",           country = "GB",  lang = "en", kind = "agency",  site = "https://www.reuters.com", feeds = [] }
+apnews         = { name = "Associated Press",  country = "US",  lang = "en", kind = "agency",  site = "https://apnews.com", feeds = [] }
+afp            = { name = "AFP",               country = "FR",  lang = "en", kind = "agency",  site = "https://www.afp.com", feeds = [] }
+bbc_mundo      = { name = "BBC Mundo",         country = "GB",  lang = "es", kind = "public",  site = "https://www.bbc.com/mundo", feeds = ["https://feeds.bbci.co.uk/mundo/rss.xml"] }
+dw_es          = { name = "DW Español",        country = "DE",  lang = "es", kind = "public",  site = "https://www.dw.com/es", feeds = ["https://rss.dw.com/rdf/rss-sp-all"] }
+france24_es    = { name = "France 24 Español", country = "FR",  lang = "es", kind = "public",  site = "https://www.france24.com/es", feeds = ["https://www.france24.com/es/rss"] }
+cnn_es         = { name = "CNN en Español",    country = "US",  lang = "es", kind = "private", site = "https://cnnespanol.cnn.com", feeds = ["https://cnnespanol.cnn.com/feed/"] }
+cnn_intl       = { name = "CNN International", country = "US",  lang = "en", kind = "private", site = "https://edition.cnn.com", feeds = ["http://rss.cnn.com/rss/edition_world.rss"] }
+
+# ───────────────────────── Europa ─────────────────────────
+# España
+elpais        = { name = "El País",        country = "ES", lang = "es", kind = "private", site = "https://elpais.com", feeds = ["https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada"] }
+elmundo       = { name = "El Mundo",       country = "ES", lang = "es", kind = "private", site = "https://www.elmundo.es", feeds = ["https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml"] }
+rtve          = { name = "RTVE",           country = "ES", lang = "es", kind = "public",  site = "https://www.rtve.es", feeds = ["https://www.rtve.es/api/noticias.rss"] }
+veinteminutos = { name = "20minutos",      country = "ES", lang = "es", kind = "private", site = "https://www.20minutos.es", feeds = ["https://www.20minutos.es/rss/"] }
+eldiario      = { name = "elDiario.es",    country = "ES", lang = "es", kind = "independent", site = "https://www.eldiario.es", feeds = ["https://www.eldiario.es/rss/"] }
+lavanguardia  = { name = "La Vanguardia",  country = "ES", lang = "es", kind = "private", site = "https://www.lavanguardia.com", feeds = ["https://www.lavanguardia.com/rss/home.xml"] }
+abc_es        = { name = "ABC",            country = "ES", lang = "es", kind = "private", site = "https://www.abc.es", feeds = ["https://www.abc.es/rss/feeds/abcPortada.xml"] }
+europapress   = { name = "Europa Press",   country = "ES", lang = "es", kind = "agency",  site = "https://www.europapress.es", feeds = ["https://www.europapress.es/rss/rss.aspx"] }
+publico_es    = { name = "Público",        country = "ES", lang = "es", kind = "private", site = "https://www.publico.es", feeds = ["https://www.publico.es/rss"] }
+elespanol     = { name = "El Español",     country = "ES", lang = "es", kind = "private", site = "https://www.elespanol.com", feeds = ["https://www.elespanol.com/rss/"] }
+
+# Portugal
+publico_pt    = { name = "Público (PT)",   country = "PT", lang = "pt", kind = "private", site = "https://www.publico.pt", feeds = ["https://feeds.feedburner.com/PublicoRSS"] }
+observador    = { name = "Observador",     country = "PT", lang = "pt", kind = "private", site = "https://observador.pt", feeds = ["https://observador.pt/feed/"] }
+rtp           = { name = "RTP Notícias",   country = "PT", lang = "pt", kind = "public",  site = "https://www.rtp.pt/noticias", feeds = ["https://www.rtp.pt/noticias/rss"] }
+expresso      = { name = "Expresso",       country = "PT", lang = "pt", kind = "private", site = "https://expresso.pt", feeds = ["https://expresso.pt/rss"] }
+
+# Francia
+lemonde       = { name = "Le Monde",       country = "FR", lang = "fr", kind = "private", site = "https://www.lemonde.fr", feeds = ["https://www.lemonde.fr/rss/une.xml"] }
+lefigaro      = { name = "Le Figaro",      country = "FR", lang = "fr", kind = "private", site = "https://www.lefigaro.fr", feeds = ["https://www.lefigaro.fr/rss/figaro_actualites.xml"] }
+liberation    = { name = "Libération",     country = "FR", lang = "fr", kind = "private", site = "https://www.liberation.fr", feeds = ["https://www.liberation.fr/arc/outboundfeeds/rss-all/collection/accueil-une/?outputType=xml"] }
+franceinfo    = { name = "franceinfo",     country = "FR", lang = "fr", kind = "public",  site = "https://www.francetvinfo.fr", feeds = ["https://www.francetvinfo.fr/titres.rss"] }
+france24_fr   = { name = "France 24 (FR)", country = "FR", lang = "fr", kind = "public",  site = "https://www.france24.com/fr", feeds = ["https://www.france24.com/fr/rss"] }
+vingtminutes  = { name = "20 Minutes",     country = "FR", lang = "fr", kind = "private", site = "https://www.20minutes.fr", feeds = ["https://www.20minutes.fr/feeds/rss-une.xml"] }
+
+# Alemania
+tagesschau    = { name = "Tagesschau",     country = "DE", lang = "de", kind = "public",  site = "https://www.tagesschau.de", feeds = ["https://www.tagesschau.de/index~rss2.xml"] }
+spiegel       = { name = "Der Spiegel",    country = "DE", lang = "de", kind = "private", site = "https://www.spiegel.de", feeds = ["https://www.spiegel.de/schlagzeilen/index.rss"] }
+zeit          = { name = "Die Zeit",       country = "DE", lang = "de", kind = "private", site = "https://www.zeit.de", feeds = ["https://newsfeed.zeit.de/index"] }
+faz           = { name = "FAZ",            country = "DE", lang = "de", kind = "private", site = "https://www.faz.net", feeds = ["https://www.faz.net/rss/aktuell/"] }
+sueddeutsche  = { name = "Süddeutsche Zeitung", country = "DE", lang = "de", kind = "private", site = "https://www.sueddeutsche.de", feeds = ["https://rss.sueddeutsche.de/rss/Topthemen"] }
+welt          = { name = "Welt",           country = "DE", lang = "de", kind = "private", site = "https://www.welt.de", feeds = ["https://www.welt.de/feeds/latest.rss"] }
+dw_de         = { name = "DW Deutsch",     country = "DE", lang = "de", kind = "public",  site = "https://www.dw.com/de", feeds = ["https://rss.dw.com/rdf/rss-de-all"] }
+
+# Italia
+ansa          = { name = "ANSA",           country = "IT", lang = "it", kind = "agency",  site = "https://www.ansa.it", feeds = ["https://www.ansa.it/sito/ansait_rss.xml"] }
+repubblica    = { name = "la Repubblica",  country = "IT", lang = "it", kind = "private", site = "https://www.repubblica.it", feeds = ["https://www.repubblica.it/rss/homepage/rss2.0.xml"] }
+corriere      = { name = "Corriere della Sera", country = "IT", lang = "it", kind = "private", site = "https://www.corriere.it", feeds = ["https://xml2.corriereobjects.it/rss/homepage.xml"] }
+ilfatto       = { name = "Il Fatto Quotidiano", country = "IT", lang = "it", kind = "private", site = "https://www.ilfattoquotidiano.it", feeds = ["https://www.ilfattoquotidiano.it/feed/"] }
+lastampa      = { name = "La Stampa",      country = "IT", lang = "it", kind = "private", site = "https://www.lastampa.it", feeds = ["https://www.lastampa.it/rss.xml"] }
+
+# Reino Unido
+bbc_uk        = { name = "BBC News (Reino Unido)", country = "GB", lang = "en", kind = "public", site = "https://www.bbc.com/news/uk", feeds = ["https://feeds.bbci.co.uk/news/uk/rss.xml"], gnews = false }
+guardian_uk   = { name = "The Guardian (Reino Unido)", country = "GB", lang = "en", kind = "private", site = "https://www.theguardian.com/uk", feeds = ["https://www.theguardian.com/uk/rss"], gnews = false }
+skynews_uk    = { name = "Sky News (Reino Unido)", country = "GB", lang = "en", kind = "private", site = "https://news.sky.com/uk", feeds = ["https://feeds.skynews.com/feeds/rss/uk.xml"], gnews = false }
+independent   = { name = "The Independent", country = "GB", lang = "en", kind = "private", site = "https://www.independent.co.uk", feeds = ["https://www.independent.co.uk/news/uk/rss"] }
+telegraph     = { name = "The Telegraph",  country = "GB", lang = "en", kind = "private", site = "https://www.telegraph.co.uk", feeds = ["https://www.telegraph.co.uk/news/rss.xml"] }
+
+# Irlanda
+rte           = { name = "RTÉ News",       country = "IE", lang = "en", kind = "public",  site = "https://www.rte.ie/news", feeds = ["https://www.rte.ie/news/rss/news-headlines.xml"] }
+thejournal    = { name = "TheJournal.ie",  country = "IE", lang = "en", kind = "private", site = "https://www.thejournal.ie", feeds = ["https://www.thejournal.ie/feed/"] }
+irishtimes    = { name = "The Irish Times", country = "IE", lang = "en", kind = "private", site = "https://www.irishtimes.com", feeds = ["https://www.irishtimes.com/arc/outboundfeeds/feed/?outputType=xml"] }
+
+# Países Bajos
+nos           = { name = "NOS",            country = "NL", lang = "nl", kind = "public",  site = "https://nos.nl", feeds = ["https://feeds.nos.nl/nosnieuwsalgemeen"] }
+nu_nl         = { name = "NU.nl",          country = "NL", lang = "nl", kind = "private", site = "https://www.nu.nl", feeds = ["https://www.nu.nl/rss/Algemeen"] }
+dutchnews     = { name = "DutchNews.nl",   country = "NL", lang = "en", kind = "independent", site = "https://www.dutchnews.nl", feeds = ["https://www.dutchnews.nl/feed/"] }
+volkskrant    = { name = "de Volkskrant",  country = "NL", lang = "nl", kind = "private", site = "https://www.volkskrant.nl", feeds = ["https://www.volkskrant.nl/voorpagina/rss.xml"] }
+
+# Bélgica
+brusselstimes = { name = "The Brussels Times", country = "BE", lang = "en", kind = "private", site = "https://www.brusselstimes.com", feeds = ["https://www.brusselstimes.com/feed"] }
+vrt           = { name = "VRT NWS",        country = "BE", lang = "nl", kind = "public",  site = "https://www.vrt.be/vrtnws", feeds = ["https://www.vrt.be/vrtnws/nl.rss.articles.xml"] }
+rtbf          = { name = "RTBF Info",      country = "BE", lang = "fr", kind = "public",  site = "https://www.rtbf.be/info", feeds = ["https://rss.rtbf.be/article/rss/highlight_rtbfinfo_info-accueil.xml"] }
+
+# Suiza
+swissinfo     = { name = "SWI swissinfo.ch", country = "CH", lang = "en", kind = "public", site = "https://www.swissinfo.ch/eng", feeds = ["https://www.swissinfo.ch/eng/rss/top-news"] }
+nzz           = { name = "NZZ",            country = "CH", lang = "de", kind = "private", site = "https://www.nzz.ch", feeds = ["https://www.nzz.ch/recent.rss"] }
+srf           = { name = "SRF News",       country = "CH", lang = "de", kind = "public",  site = "https://www.srf.ch/news", feeds = ["https://www.srf.ch/news/bnf/rss/1646"] }
+twentymin_ch  = { name = "20 Minuten",     country = "CH", lang = "de", kind = "private", site = "https://www.20min.ch", feeds = ["https://partner-feeds.20min.ch/rss/20minuten"] }
+
+# Austria
+derstandard   = { name = "Der Standard",   country = "AT", lang = "de", kind = "private", site = "https://www.derstandard.at", feeds = ["https://www.derstandard.at/rss"] }
+orf           = { name = "ORF News",       country = "AT", lang = "de", kind = "public",  site = "https://orf.at", feeds = ["https://rss.orf.at/news.xml"] }
+
+# Suecia
+svt           = { name = "SVT Nyheter",    country = "SE", lang = "sv", kind = "public",  site = "https://www.svt.se/nyheter", feeds = ["https://www.svt.se/nyheter/rss.xml"] }
+dn_se         = { name = "Dagens Nyheter", country = "SE", lang = "sv", kind = "private", site = "https://www.dn.se", feeds = ["https://www.dn.se/rss/"] }
+aftonbladet   = { name = "Aftonbladet",    country = "SE", lang = "sv", kind = "private", site = "https://www.aftonbladet.se", feeds = ["https://rss.aftonbladet.se/rss2/small/pages/sections/senastenytt/"] }
+thelocal_se   = { name = "The Local Sweden", country = "SE", lang = "en", kind = "private", site = "https://www.thelocal.se", feeds = ["https://www.thelocal.se/feeds/rss.php"] }
+
+# Noruega
+nrk           = { name = "NRK",            country = "NO", lang = "no", kind = "public",  site = "https://www.nrk.no", feeds = ["https://www.nrk.no/toppsaker.rss"] }
+vg            = { name = "VG",             country = "NO", lang = "no", kind = "private", site = "https://www.vg.no", feeds = ["https://www.vg.no/rss/feed"] }
+thelocal_no   = { name = "The Local Norway", country = "NO", lang = "en", kind = "private", site = "https://www.thelocal.no", feeds = ["https://www.thelocal.no/feeds/rss.php"] }
+
+# Polonia
+notespoland   = { name = "Notes from Poland", country = "PL", lang = "en", kind = "independent", site = "https://notesfrompoland.com", feeds = ["https://notesfrompoland.com/feed/"] }
+tvn24         = { name = "TVN24",          country = "PL", lang = "pl", kind = "private", site = "https://tvn24.pl", feeds = ["https://tvn24.pl/najnowsze.xml"] }
+onet          = { name = "Onet Wiadomości", country = "PL", lang = "pl", kind = "private", site = "https://wiadomosci.onet.pl", feeds = ["https://wiadomosci.onet.pl/.feed"] }
+rmf24         = { name = "RMF24",          country = "PL", lang = "pl", kind = "private", site = "https://www.rmf24.pl", feeds = ["https://www.rmf24.pl/fakty/feed"] }
+
+# Hungría
+dailynewshu   = { name = "Daily News Hungary", country = "HU", lang = "en", kind = "private", site = "https://dailynewshungary.com", feeds = ["https://dailynewshungary.com/feed/"] }
+hungarytoday  = { name = "Hungary Today",  country = "HU", lang = "en", kind = "private", site = "https://hungarytoday.hu", feeds = ["https://hungarytoday.hu/feed/"] }
+indexhu       = { name = "Index.hu",       country = "HU", lang = "hu", kind = "private", site = "https://index.hu", feeds = ["https://index.hu/24ora/rss/"] }
+
+# Rumanía
+romaniainsider = { name = "Romania Insider", country = "RO", lang = "en", kind = "private", site = "https://www.romania-insider.com", feeds = ["https://www.romania-insider.com/feed"] }
+digi24        = { name = "Digi24",         country = "RO", lang = "ro", kind = "private", site = "https://www.digi24.ro", feeds = ["https://www.digi24.ro/rss"] }
+hotnews       = { name = "HotNews.ro",     country = "RO", lang = "ro", kind = "private", site = "https://hotnews.ro", feeds = ["https://hotnews.ro/rss"] }
+
+# Grecia
+ekathimerini  = { name = "Kathimerini (EN)", country = "GR", lang = "en", kind = "private", site = "https://www.ekathimerini.com", feeds = ["https://www.ekathimerini.com/infeeds/rss/"] }
+keeptalking   = { name = "Keep Talking Greece", country = "GR", lang = "en", kind = "independent", site = "https://www.keeptalkinggreece.com", feeds = ["https://www.keeptalkinggreece.com/feed/"] }
+greekreporter = { name = "Greek Reporter", country = "GR", lang = "en", kind = "private", site = "https://greekreporter.com", feeds = ["https://greekreporter.com/feed/"] }
+ertnews       = { name = "ERT News",       country = "GR", lang = "el", kind = "public",  site = "https://www.ertnews.gr", feeds = ["https://www.ertnews.gr/feed/"] }
+
+# Ucrania
+kyivindependent = { name = "The Kyiv Independent", country = "UA", lang = "en", kind = "independent", site = "https://kyivindependent.com", feeds = ["https://kyivindependent.com/rss/", "https://kyivindependent.com/news-archive/rss/"] }
+ukrpravda     = { name = "Ukrainska Pravda (EN)", country = "UA", lang = "en", kind = "private", site = "https://www.pravda.com.ua/eng", feeds = ["https://www.pravda.com.ua/eng/rss/"] }
+ukrinform     = { name = "Ukrinform",      country = "UA", lang = "en", kind = "state",   site = "https://www.ukrinform.net", feeds = ["https://www.ukrinform.net/rss/block-lastnews"] }
+kyivpost      = { name = "Kyiv Post",      country = "UA", lang = "en", kind = "private", site = "https://www.kyivpost.com", feeds = ["https://www.kyivpost.com/feed"] }
+euromaidan    = { name = "Euromaidan Press", country = "UA", lang = "en", kind = "independent", site = "https://euromaidanpress.com", feeds = ["https://euromaidanpress.com/feed/"] }
+unian         = { name = "UNIAN (EN)",     country = "UA", lang = "en", kind = "private", site = "https://www.unian.info", feeds = ["https://rss.unian.net/site/news_eng.rss"] }
+suspilne      = { name = "Suspilne",       country = "UA", lang = "uk", kind = "public",  site = "https://suspilne.media", feeds = ["https://suspilne.media/rss/all.rss"] }
+
+# Rusia
+tass_en       = { name = "TASS (EN)",      country = "RU", lang = "en", kind = "state",   site = "https://tass.com", feeds = ["https://tass.com/rss/v2.xml"] }
+rt_en         = { name = "RT",             country = "RU", lang = "en", kind = "state",   site = "https://www.rt.com", feeds = ["https://www.rt.com/rss/news/"] }
+sputnik_en    = { name = "Sputnik Globe",  country = "RU", lang = "en", kind = "state",   site = "https://sputnikglobe.com", feeds = ["https://sputnikglobe.com/export/rss2/archive/index.xml"] }
+meduza_en     = { name = "Meduza (EN)",    country = "RU", lang = "en", kind = "independent", site = "https://meduza.io/en", feeds = ["https://meduza.io/rss/en/all"] }
+moscowtimes   = { name = "The Moscow Times", country = "RU", lang = "en", kind = "independent", site = "https://www.themoscowtimes.com", feeds = ["https://www.themoscowtimes.com/rss/news"] }
+interfax_ru   = { name = "Interfax",       country = "RU", lang = "ru", kind = "agency",  site = "https://www.interfax.ru", feeds = ["https://www.interfax.ru/rss.asp"] }
+kommersant    = { name = "Kommersant",     country = "RU", lang = "ru", kind = "private", site = "https://www.kommersant.ru", feeds = ["https://www.kommersant.ru/RSS/news.xml"] }
+ria_ru        = { name = "RIA Novosti",    country = "RU", lang = "ru", kind = "state",   site = "https://ria.ru", feeds = ["https://ria.ru/export/rss2/archive/index.xml"] }
+izvestia      = { name = "Izvestia",       country = "RU", lang = "ru", kind = "private", site = "https://iz.ru", feeds = ["https://iz.ru/xml/rss/all.xml"] }
+rbc_ru        = { name = "RBC",            country = "RU", lang = "ru", kind = "private", site = "https://www.rbc.ru", feeds = ["https://rssexport.rbc.ru/rbcnews/news/30/full.rss"] }
+
+# ───────────────────────── Oriente Medio ─────────────────────────
+# Turquía
+hurriyet_dn   = { name = "Hürriyet Daily News", country = "TR", lang = "en", kind = "private", site = "https://www.hurriyetdailynews.com", feeds = ["https://www.hurriyetdailynews.com/rss"] }
+anadolu_en    = { name = "Anadolu Agency", country = "TR", lang = "en", kind = "state",  site = "https://www.aa.com.tr/en", feeds = ["https://www.aa.com.tr/en/rss/default?cat=world"] }
+duvar_en      = { name = "Duvar English",  country = "TR", lang = "en", kind = "independent", site = "https://www.duvarenglish.com", feeds = ["https://www.duvarenglish.com/rss"] }
+turkishminute = { name = "Turkish Minute", country = "TR", lang = "en", kind = "independent", site = "https://www.turkishminute.com", feeds = ["https://www.turkishminute.com/feed/"] }
+dailysabah    = { name = "Daily Sabah",    country = "TR", lang = "en", kind = "private", site = "https://www.dailysabah.com", feeds = ["https://www.dailysabah.com/rssFeed/home"] }
+
+# Israel
+timesofisrael = { name = "The Times of Israel", country = "IL", lang = "en", kind = "private", site = "https://www.timesofisrael.com", feeds = ["https://www.timesofisrael.com/feed/"] }
+jpost         = { name = "The Jerusalem Post", country = "IL", lang = "en", kind = "private", site = "https://www.jpost.com", feeds = ["https://www.jpost.com/rss/rssfeedsheadlines.aspx"] }
+haaretz       = { name = "Haaretz",        country = "IL", lang = "en", kind = "private", site = "https://www.haaretz.com", feeds = ["https://www.haaretz.com/srv/haaretz-latest-headlines"] }
+ynet          = { name = "Ynetnews",       country = "IL", lang = "en", kind = "private", site = "https://www.ynetnews.com", feeds = ["https://www.ynetnews.com/Integration/StoryRss2.xml"] }
+israelhayom   = { name = "Israel Hayom",   country = "IL", lang = "en", kind = "private", site = "https://www.israelhayom.com", feeds = ["https://www.israelhayom.com/feed/"] }
+i24news       = { name = "i24NEWS",        country = "IL", lang = "en", kind = "private", site = "https://www.i24news.tv/en", feeds = ["https://www.i24news.tv/en/rss"] }
+mag972        = { name = "+972 Magazine",  country = "IL", lang = "en", kind = "independent", site = "https://www.972mag.com", feeds = ["https://www.972mag.com/feed/"] }
+
+# Palestina
+wafa          = { name = "WAFA (agencia palestina)", country = "PS", lang = "en", kind = "state", site = "https://english.wafa.ps", feeds = ["https://english.wafa.ps/rss.aspx"] }
+palchronicle  = { name = "Palestine Chronicle", country = "PS", lang = "en", kind = "independent", site = "https://www.palestinechronicle.com", feeds = ["https://www.palestinechronicle.com/feed/"] }
+mondoweiss    = { name = "Mondoweiss",     country = "US", lang = "en", kind = "independent", site = "https://mondoweiss.net", feeds = ["https://mondoweiss.net/feed/"] }
+memo          = { name = "Middle East Monitor", country = "GB", lang = "en", kind = "independent", site = "https://www.middleeastmonitor.com", feeds = ["https://www.middleeastmonitor.com/feed/"] }
+mee           = { name = "Middle East Eye", country = "GB", lang = "en", kind = "independent", site = "https://www.middleeasteye.net", feeds = ["https://www.middleeasteye.net/rss"] }
+maannews      = { name = "Ma'an News Agency", country = "PS", lang = "en", kind = "independent", site = "https://www.maannews.net/eng", feeds = ["https://www.maannews.net/eng/rss.aspx"] }
+
+# Líbano
+lorient       = { name = "L'Orient Today", country = "LB", lang = "en", kind = "private", site = "https://today.lorientlejour.com", feeds = ["https://today.lorientlejour.com/rss"] }
+naharnet      = { name = "Naharnet",       country = "LB", lang = "en", kind = "private", site = "https://www.naharnet.com", feeds = ["https://www.naharnet.com/rss.xml"] }
+almayadeen    = { name = "Al Mayadeen English", country = "LB", lang = "en", kind = "private", site = "https://english.almayadeen.net", feeds = ["https://english.almayadeen.net/rss"] }
+nna_lb        = { name = "NNA (agencia libanesa)", country = "LB", lang = "en", kind = "state", site = "https://www.nna-leb.gov.lb/en", feeds = ["https://www.nna-leb.gov.lb/en/rss"] }
+dailystar_lb  = { name = "The Daily Star Lebanon", country = "LB", lang = "en", kind = "private", site = "https://www.dailystar.com.lb", feeds = ["https://www.dailystar.com.lb/RSS.aspx?id=2"] }
+
+# Irán
+tehrantimes   = { name = "Tehran Times",   country = "IR", lang = "en", kind = "state",   site = "https://www.tehrantimes.com", feeds = ["https://www.tehrantimes.com/rss"] }
+presstv       = { name = "Press TV",       country = "IR", lang = "en", kind = "state",   site = "https://www.presstv.ir", feeds = ["https://www.presstv.ir/rss.xml"] }
+irna_en       = { name = "IRNA (EN)",      country = "IR", lang = "en", kind = "state",   site = "https://en.irna.ir", feeds = ["https://en.irna.ir/rss"] }
+mehr_en       = { name = "Mehr News (EN)", country = "IR", lang = "en", kind = "state",   site = "https://en.mehrnews.com", feeds = ["https://en.mehrnews.com/rss"] }
+tasnim_en     = { name = "Tasnim (EN)",    country = "IR", lang = "en", kind = "state",   site = "https://www.tasnimnews.com/en", feeds = ["https://www.tasnimnews.com/en/rss/feed/0/7/0/all-stories"] }
+iranintl      = { name = "Iran International", country = "GB", lang = "en", kind = "private", site = "https://www.iranintl.com/en", feeds = ["https://www.iranintl.com/en/rss"] }
+iranwire      = { name = "IranWire",       country = "GB", lang = "en", kind = "independent", site = "https://iranwire.com/en", feeds = ["https://iranwire.com/en/feed/"] }
+
+# Irak
+iraqinews     = { name = "Iraqi News",     country = "IQ", lang = "en", kind = "private", site = "https://www.iraqinews.com", feeds = ["https://www.iraqinews.com/feed/"] }
+rudaw         = { name = "Rudaw",          country = "IQ", lang = "en", kind = "private", site = "https://www.rudaw.net/english", feeds = ["https://www.rudaw.net/english/rss"] }
+kurdistan24   = { name = "Kurdistan24",    country = "IQ", lang = "en", kind = "private", site = "https://www.kurdistan24.net/en", feeds = ["https://www.kurdistan24.net/en/rss"] }
+shafaq        = { name = "Shafaq News",    country = "IQ", lang = "en", kind = "private", site = "https://shafaq.com/en", feeds = ["https://shafaq.com/en/rss"] }
+
+# Siria
+enabbaladi    = { name = "Enab Baladi",    country = "SY", lang = "en", kind = "independent", site = "https://english.enabbaladi.net", feeds = ["https://english.enabbaladi.net/feed/"] }
+syriadirect   = { name = "Syria Direct",   country = "SY", lang = "en", kind = "independent", site = "https://syriadirect.org", feeds = ["https://syriadirect.org/feed/"] }
+sana          = { name = "SANA",           country = "SY", lang = "en", kind = "state",   site = "https://sana.sy/en", feeds = ["https://sana.sy/en/?feed=rss2"] }
+
+# Arabia Saudí
+arabnews      = { name = "Arab News",      country = "SA", lang = "en", kind = "private", site = "https://www.arabnews.com", feeds = ["https://www.arabnews.com/rss.xml"] }
+aawsat        = { name = "Asharq Al-Awsat (EN)", country = "SA", lang = "en", kind = "private", site = "https://english.aawsat.com", feeds = ["https://english.aawsat.com/feed"] }
+alarabiya     = { name = "Al Arabiya English", country = "SA", lang = "en", kind = "private", site = "https://english.alarabiya.net", feeds = ["https://english.alarabiya.net/tools/rss"] }
+saudigazette  = { name = "Saudi Gazette",  country = "SA", lang = "en", kind = "private", site = "https://saudigazette.com.sa", feeds = ["https://saudigazette.com.sa/rss"] }
+
+# Emiratos Árabes Unidos
+thenational   = { name = "The National",   country = "AE", lang = "en", kind = "state",   site = "https://www.thenationalnews.com", feeds = ["https://www.thenationalnews.com/rss"] }
+gulfnews      = { name = "Gulf News",      country = "AE", lang = "en", kind = "private", site = "https://gulfnews.com", feeds = ["https://gulfnews.com/rss"] }
+khaleejtimes  = { name = "Khaleej Times",  country = "AE", lang = "en", kind = "private", site = "https://www.khaleejtimes.com", feeds = ["https://www.khaleejtimes.com/rss"] }
+
+# Catar
+dohanews      = { name = "Doha News",      country = "QA", lang = "en", kind = "independent", site = "https://dohanews.co", feeds = ["https://dohanews.co/feed/"] }
+gulftimes     = { name = "Gulf Times",     country = "QA", lang = "en", kind = "private", site = "https://www.gulf-times.com", feeds = ["https://www.gulf-times.com/rssFeed/1"] }
+
+# Egipto
+egyptindep    = { name = "Egypt Independent", country = "EG", lang = "en", kind = "private", site = "https://www.egyptindependent.com", feeds = ["https://www.egyptindependent.com/feed/"] }
+madamasr      = { name = "Mada Masr",      country = "EG", lang = "en", kind = "independent", site = "https://www.madamasr.com/en", feeds = ["https://www.madamasr.com/en/feed/"] }
+dailynewsegypt = { name = "Daily News Egypt", country = "EG", lang = "en", kind = "private", site = "https://www.dailynewsegypt.com", feeds = ["https://www.dailynewsegypt.com/feed/"] }
+ahramonline   = { name = "Ahram Online",   country = "EG", lang = "en", kind = "state",   site = "https://english.ahram.org.eg", feeds = ["https://english.ahram.org.eg/UI/Front/Rss.aspx"] }
+
+# ───────────────────────── África ─────────────────────────
+# Marruecos
+moroccoworld  = { name = "Morocco World News", country = "MA", lang = "en", kind = "private", site = "https://www.moroccoworldnews.com", feeds = ["https://www.moroccoworldnews.com/feed"] }
+hespress_en   = { name = "Hespress English", country = "MA", lang = "en", kind = "private", site = "https://en.hespress.com", feeds = ["https://en.hespress.com/feed"] }
+yabiladi      = { name = "Yabiladi",       country = "MA", lang = "fr", kind = "private", site = "https://www.yabiladi.com", feeds = ["https://www.yabiladi.com/rss/news.xml"] }
+
+# Sudán
+sudantribune  = { name = "Sudan Tribune",  country = "SD", lang = "en", kind = "independent", site = "https://sudantribune.com", feeds = ["https://sudantribune.com/feed/"] }
+dabanga       = { name = "Radio Dabanga",  country = "SD", lang = "en", kind = "independent", site = "https://www.dabangasudan.org/en", feeds = ["https://www.dabangasudan.org/en/all-news/rss"] }
+sudanpost     = { name = "Sudan Post",     country = "SD", lang = "en", kind = "independent", site = "https://www.sudanpost.com", feeds = ["https://www.sudanpost.com/feed/"] }
+suna          = { name = "SUNA (agencia estatal)", country = "SD", lang = "en", kind = "state", site = "https://suna-sd.net/en", feeds = ["https://suna-sd.net/en/feed"] }
+
+# Etiopía
+addisstandard = { name = "Addis Standard", country = "ET", lang = "en", kind = "independent", site = "https://addisstandard.com", feeds = ["https://addisstandard.com/feed/"] }
+borkena       = { name = "Borkena",        country = "ET", lang = "en", kind = "independent", site = "https://borkena.com", feeds = ["https://borkena.com/feed/"] }
+fana          = { name = "Fana Broadcasting", country = "ET", lang = "en", kind = "state", site = "https://www.fanabc.com/english", feeds = ["https://www.fanabc.com/english/feed/"] }
+
+# Ghana
+myjoyonline   = { name = "MyJoyOnline",    country = "GH", lang = "en", kind = "private", site = "https://www.myjoyonline.com", feeds = ["https://www.myjoyonline.com/feed/"] }
+citinewsroom  = { name = "Citi Newsroom",  country = "GH", lang = "en", kind = "private", site = "https://citinewsroom.com", feeds = ["https://citinewsroom.com/feed/"] }
+ghanaweb      = { name = "GhanaWeb",       country = "GH", lang = "en", kind = "private", site = "https://www.ghanaweb.com", feeds = ["https://www.ghanaweb.com/GhanaHomePage/rss/news.xml"] }
+
+# Nigeria
+punch         = { name = "Punch",          country = "NG", lang = "en", kind = "private", site = "https://punchng.com", feeds = ["https://punchng.com/feed/"] }
+premiumtimes  = { name = "Premium Times",  country = "NG", lang = "en", kind = "independent", site = "https://www.premiumtimesng.com", feeds = ["https://www.premiumtimesng.com/feed"] }
+vanguard_ng   = { name = "Vanguard",       country = "NG", lang = "en", kind = "private", site = "https://www.vanguardngr.com", feeds = ["https://www.vanguardngr.com/feed/"] }
+thecable      = { name = "TheCable",       country = "NG", lang = "en", kind = "private", site = "https://www.thecable.ng", feeds = ["https://www.thecable.ng/feed"] }
+guardian_ng   = { name = "The Guardian Nigeria", country = "NG", lang = "en", kind = "private", site = "https://guardian.ng", feeds = ["https://guardian.ng/feed/"] }
+channelstv    = { name = "Channels TV",    country = "NG", lang = "en", kind = "private", site = "https://www.channelstv.com", feeds = ["https://www.channelstv.com/feed/"] }
+
+# RD del Congo
+actualitecd   = { name = "Actualite.cd",   country = "CD", lang = "fr", kind = "private", site = "https://actualite.cd", feeds = ["https://actualite.cd/feed"] }
+sevensurseven = { name = "7sur7.cd",       country = "CD", lang = "fr", kind = "private", site = "https://7sur7.cd", feeds = ["https://7sur7.cd/feed"] }
+radiookapi    = { name = "Radio Okapi",    country = "CD", lang = "fr", kind = "public",  site = "https://www.radiookapi.net", feeds = ["https://www.radiookapi.net/feed"] }
+congoplanet   = { name = "Politico.cd",    country = "CD", lang = "fr", kind = "private", site = "https://www.politico.cd", feeds = ["https://www.politico.cd/feed"] }
+
+# Ruanda
+newtimes      = { name = "The New Times",  country = "RW", lang = "en", kind = "private", site = "https://www.newtimes.co.rw", feeds = ["https://www.newtimes.co.rw/rss.xml"] }
+ktpress       = { name = "KT Press",       country = "RW", lang = "en", kind = "private", site = "https://www.ktpress.rw", feeds = ["https://www.ktpress.rw/feed/"] }
+taarifa       = { name = "Taarifa Rwanda", country = "RW", lang = "en", kind = "independent", site = "https://taarifa.rw", feeds = ["https://taarifa.rw/feed/"] }
+
+# Kenia
+standardke    = { name = "The Standard (Kenia)", country = "KE", lang = "en", kind = "private", site = "https://www.standardmedia.co.ke", feeds = ["https://www.standardmedia.co.ke/rss/headlines.php"] }
+thestarke     = { name = "The Star (Kenia)", country = "KE", lang = "en", kind = "private", site = "https://www.the-star.co.ke", feeds = ["https://www.the-star.co.ke/rss/"] }
+kenyans       = { name = "Kenyans.co.ke",  country = "KE", lang = "en", kind = "private", site = "https://www.kenyans.co.ke", feeds = ["https://www.kenyans.co.ke/feeds/news"] }
+nationke      = { name = "Nation (Kenia)", country = "KE", lang = "en", kind = "private", site = "https://nation.africa/kenya", feeds = ["https://nation.africa/kenya/rss.xml"] }
+
+# Sudáfrica
+news24        = { name = "News24",         country = "ZA", lang = "en", kind = "private", site = "https://www.news24.com", feeds = ["https://feeds.news24.com/articles/news24/TopStories/rss"] }
+dailymaverick = { name = "Daily Maverick", country = "ZA", lang = "en", kind = "independent", site = "https://www.dailymaverick.co.za", feeds = ["https://www.dailymaverick.co.za/dmrss/"] }
+mg_za         = { name = "Mail & Guardian", country = "ZA", lang = "en", kind = "private", site = "https://mg.co.za", feeds = ["https://mg.co.za/feed/"] }
+ewn           = { name = "Eyewitness News", country = "ZA", lang = "en", kind = "private", site = "https://ewn.co.za", feeds = ["https://ewn.co.za/RSS%20Feeds/Latest%20News"] }
+sabc          = { name = "SABC News",      country = "ZA", lang = "en", kind = "public",  site = "https://www.sabcnews.com", feeds = ["https://www.sabcnews.com/sabcnews/feed/"] }
+
+# ───────────────────────── América ─────────────────────────
+# Estados Unidos
+nyt_us        = { name = "The New York Times", country = "US", lang = "en", kind = "private", site = "https://www.nytimes.com", feeds = ["https://rss.nytimes.com/services/xml/rss/nyt/US.xml"], gnews = false }
+npr           = { name = "NPR",            country = "US", lang = "en", kind = "public",  site = "https://www.npr.org", feeds = ["https://feeds.npr.org/1001/rss.xml"], gnews = false }
+wapo          = { name = "The Washington Post", country = "US", lang = "en", kind = "private", site = "https://www.washingtonpost.com", feeds = ["https://feeds.washingtonpost.com/rss/national"] }
+cbsnews       = { name = "CBS News",       country = "US", lang = "en", kind = "private", site = "https://www.cbsnews.com", feeds = ["https://www.cbsnews.com/latest/rss/main"] }
+abcnews       = { name = "ABC News",       country = "US", lang = "en", kind = "private", site = "https://abcnews.go.com", feeds = ["https://abcnews.go.com/abcnews/topstories"] }
+nbcnews       = { name = "NBC News",       country = "US", lang = "en", kind = "private", site = "https://www.nbcnews.com", feeds = ["https://feeds.nbcnews.com/nbcnews/public/news"] }
+foxnews       = { name = "Fox News",       country = "US", lang = "en", kind = "private", site = "https://www.foxnews.com", feeds = ["https://moxie.foxnews.com/google-publisher/latest.xml"] }
+pbs           = { name = "PBS NewsHour",   country = "US", lang = "en", kind = "public",  site = "https://www.pbs.org/newshour", feeds = ["https://www.pbs.org/newshour/feeds/rss/headlines"] }
+thehill       = { name = "The Hill",       country = "US", lang = "en", kind = "private", site = "https://thehill.com", feeds = ["https://thehill.com/feed/"] }
+politico      = { name = "Politico",       country = "US", lang = "en", kind = "private", site = "https://www.politico.com", feeds = ["https://rss.politico.com/politics-news.xml"] }
+propublica    = { name = "ProPublica",     country = "US", lang = "en", kind = "independent", site = "https://www.propublica.org", feeds = ["https://feeds.propublica.org/propublica/main"] }
+latimes       = { name = "Los Angeles Times", country = "US", lang = "en", kind = "private", site = "https://www.latimes.com", feeds = ["https://www.latimes.com/world-nation/rss2.0.xml"] }
+fox_world     = { name = "Fox News (mundo)", country = "US", lang = "en", kind = "private", site = "https://www.foxnews.com/world", feeds = ["https://moxie.foxnews.com/google-publisher/world.xml"], gnews = false }
+wapo_world    = { name = "The Washington Post (mundo)", country = "US", lang = "en", kind = "private", site = "https://www.washingtonpost.com/world", feeds = ["https://feeds.washingtonpost.com/rss/world"], gnews = false }
+
+# Canadá
+cbc           = { name = "CBC News",       country = "CA", lang = "en", kind = "public",  site = "https://www.cbc.ca/news", feeds = ["https://www.cbc.ca/webfeed/rss/rss-topstories"] }
+globeandmail  = { name = "The Globe and Mail", country = "CA", lang = "en", kind = "private", site = "https://www.theglobeandmail.com", feeds = ["https://www.theglobeandmail.com/arc/outboundfeeds/rss/category/canada/"] }
+ctvnews       = { name = "CTV News",       country = "CA", lang = "en", kind = "private", site = "https://www.ctvnews.ca", feeds = ["https://www.ctvnews.ca/rss/ctvnews-ca-top-stories-public-rss-1.822009"] }
+globalnews    = { name = "Global News",    country = "CA", lang = "en", kind = "private", site = "https://globalnews.ca", feeds = ["https://globalnews.ca/feed/"] }
+nationalpost  = { name = "National Post",  country = "CA", lang = "en", kind = "private", site = "https://nationalpost.com", feeds = ["https://nationalpost.com/feed"] }
+
+# México
+eluniversal_mx = { name = "El Universal (MX)", country = "MX", lang = "es", kind = "private", site = "https://www.eluniversal.com.mx", feeds = ["https://www.eluniversal.com.mx/rss.xml"] }
+jornada       = { name = "La Jornada",     country = "MX", lang = "es", kind = "private", site = "https://www.jornada.com.mx", feeds = ["https://www.jornada.com.mx/rss/edicion.xml?v=1"] }
+milenio       = { name = "Milenio",        country = "MX", lang = "es", kind = "private", site = "https://www.milenio.com", feeds = ["https://www.milenio.com/rss"] }
+excelsior     = { name = "Excélsior",      country = "MX", lang = "es", kind = "private", site = "https://www.excelsior.com.mx", feeds = ["https://www.excelsior.com.mx/rss.xml"] }
+animalpolitico = { name = "Animal Político", country = "MX", lang = "es", kind = "independent", site = "https://animalpolitico.com", feeds = ["https://animalpolitico.com/feed"] }
+sinembargo    = { name = "SinEmbargo",     country = "MX", lang = "es", kind = "private", site = "https://www.sinembargo.mx", feeds = ["https://www.sinembargo.mx/feed"] }
+
+# Cuba
+cubadebate    = { name = "Cubadebate",     country = "CU", lang = "es", kind = "state",   site = "http://www.cubadebate.cu", feeds = ["http://www.cubadebate.cu/feed/"] }
+granma        = { name = "Granma",         country = "CU", lang = "es", kind = "state",   site = "https://www.granma.cu", feeds = ["https://www.granma.cu/feed"] }
+catorceymedio = { name = "14ymedio",       country = "CU", lang = "es", kind = "independent", site = "https://www.14ymedio.com", feeds = ["https://www.14ymedio.com/rss/"] }
+diariodecuba  = { name = "Diario de Cuba", country = "CU", lang = "es", kind = "independent", site = "https://diariodecuba.com", feeds = ["https://diariodecuba.com/rss.xml"] }
+cibercuba     = { name = "CiberCuba",      country = "CU", lang = "es", kind = "private", site = "https://www.cibercuba.com", feeds = ["https://www.cibercuba.com/rss.xml"] }
+
+# Colombia
+eltiempo      = { name = "El Tiempo",      country = "CO", lang = "es", kind = "private", site = "https://www.eltiempo.com", feeds = ["https://www.eltiempo.com/rss/colombia.xml"] }
+elespectador  = { name = "El Espectador",  country = "CO", lang = "es", kind = "private", site = "https://www.elespectador.com", feeds = ["https://www.elespectador.com/arc/outboundfeeds/rss/?outputType=xml"] }
+semana        = { name = "Semana",         country = "CO", lang = "es", kind = "private", site = "https://www.semana.com", feeds = ["https://www.semana.com/rss/"] }
+lasillavacia  = { name = "La Silla Vacía", country = "CO", lang = "es", kind = "independent", site = "https://www.lasillavacia.com", feeds = ["https://www.lasillavacia.com/feed/"] }
+
+# Venezuela
+elnacional    = { name = "El Nacional",    country = "VE", lang = "es", kind = "private", site = "https://www.elnacional.com", feeds = ["https://www.elnacional.com/feed/"] }
+efectococuyo  = { name = "Efecto Cocuyo",  country = "VE", lang = "es", kind = "independent", site = "https://efectococuyo.com", feeds = ["https://efectococuyo.com/feed/"] }
+elpitazo      = { name = "El Pitazo",      country = "VE", lang = "es", kind = "independent", site = "https://elpitazo.net", feeds = ["https://elpitazo.net/feed/"] }
+talcual       = { name = "TalCual",        country = "VE", lang = "es", kind = "independent", site = "https://talcualdigital.com", feeds = ["https://talcualdigital.com/feed/"] }
+vtv           = { name = "VTV",            country = "VE", lang = "es", kind = "state",   site = "https://www.vtv.gob.ve", feeds = ["https://www.vtv.gob.ve/feed/"] }
+
+# Perú
+elcomercio_pe = { name = "El Comercio (PE)", country = "PE", lang = "es", kind = "private", site = "https://elcomercio.pe", feeds = ["https://elcomercio.pe/arcio/rss/"] }
+rpp           = { name = "RPP",            country = "PE", lang = "es", kind = "private", site = "https://rpp.pe", feeds = ["https://rpp.pe/feed"] }
+larepublica_pe = { name = "La República (PE)", country = "PE", lang = "es", kind = "private", site = "https://larepublica.pe", feeds = ["https://larepublica.pe/rss/"] }
+andina        = { name = "Andina",         country = "PE", lang = "es", kind = "state",   site = "https://andina.pe", feeds = ["https://andina.pe/agencia/rss.aspx"] }
+
+# Brasil
+g1            = { name = "g1",             country = "BR", lang = "pt", kind = "private", site = "https://g1.globo.com", feeds = ["https://g1.globo.com/rss/g1/"] }
+folha         = { name = "Folha de S.Paulo", country = "BR", lang = "pt", kind = "private", site = "https://www.folha.uol.com.br", feeds = ["https://feeds.folha.uol.com.br/emcimadahora/rss091.xml"] }
+uol           = { name = "UOL",            country = "BR", lang = "pt", kind = "private", site = "https://noticias.uol.com.br", feeds = ["https://rss.uol.com.br/feed/noticias.xml"] }
+estadao       = { name = "Estadão",        country = "BR", lang = "pt", kind = "private", site = "https://www.estadao.com.br", feeds = ["https://www.estadao.com.br/arc/outboundfeeds/feeds/rss/sections/brasil/?outputType=xml"] }
+agenciabrasil = { name = "Agência Brasil", country = "BR", lang = "pt", kind = "public",  site = "https://agenciabrasil.ebc.com.br", feeds = ["https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml"] }
+cnnbrasil     = { name = "CNN Brasil",     country = "BR", lang = "pt", kind = "private", site = "https://www.cnnbrasil.com.br", feeds = ["https://www.cnnbrasil.com.br/feed/"] }
+
+# Chile
+latercera     = { name = "La Tercera",     country = "CL", lang = "es", kind = "private", site = "https://www.latercera.com", feeds = ["https://www.latercera.com/arc/outboundfeeds/rss/?outputType=xml"] }
+biobio        = { name = "BioBioChile",    country = "CL", lang = "es", kind = "private", site = "https://www.biobiochile.cl", feeds = ["https://www.biobiochile.cl/lista/categorias/nacional.xml"] }
+elmostrador   = { name = "El Mostrador",   country = "CL", lang = "es", kind = "private", site = "https://www.elmostrador.cl", feeds = ["https://www.elmostrador.cl/feed/"] }
+cooperativa   = { name = "Cooperativa",    country = "CL", lang = "es", kind = "private", site = "https://www.cooperativa.cl", feeds = ["https://www.cooperativa.cl/noticias/rss/"] }
+t13           = { name = "T13",            country = "CL", lang = "es", kind = "private", site = "https://www.t13.cl", feeds = ["https://www.t13.cl/rss.xml"] }
+
+# Argentina
+clarin        = { name = "Clarín",         country = "AR", lang = "es", kind = "private", site = "https://www.clarin.com", feeds = ["https://www.clarin.com/rss/lo-ultimo/"] }
+lanacion_ar   = { name = "La Nación (AR)", country = "AR", lang = "es", kind = "private", site = "https://www.lanacion.com.ar", feeds = ["https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml"] }
+infobae       = { name = "Infobae",        country = "AR", lang = "es", kind = "private", site = "https://www.infobae.com", feeds = ["https://www.infobae.com/arc/outboundfeeds/rss/"] }
+pagina12      = { name = "Página/12",      country = "AR", lang = "es", kind = "private", site = "https://www.pagina12.com.ar", feeds = ["https://www.pagina12.com.ar/rss/portada"] }
+perfil        = { name = "Perfil",         country = "AR", lang = "es", kind = "private", site = "https://www.perfil.com", feeds = ["https://www.perfil.com/feed"] }
+ambito        = { name = "Ámbito",         country = "AR", lang = "es", kind = "private", site = "https://www.ambito.com", feeds = ["https://www.ambito.com/rss/pages/home.xml"] }
+
+# ───────────────────────── Asia-Pacífico ─────────────────────────
+# India
+toi           = { name = "The Times of India", country = "IN", lang = "en", kind = "private", site = "https://timesofindia.indiatimes.com", feeds = ["https://timesofindia.indiatimes.com/rssfeedstopstories.cms"] }
+thehindu      = { name = "The Hindu",      country = "IN", lang = "en", kind = "private", site = "https://www.thehindu.com", feeds = ["https://www.thehindu.com/news/national/feeder/default.rss"] }
+ndtv          = { name = "NDTV",           country = "IN", lang = "en", kind = "private", site = "https://www.ndtv.com", feeds = ["https://feeds.feedburner.com/ndtvnews-top-stories"] }
+hindustantimes = { name = "Hindustan Times", country = "IN", lang = "en", kind = "private", site = "https://www.hindustantimes.com", feeds = ["https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml"] }
+indianexpress = { name = "The Indian Express", country = "IN", lang = "en", kind = "private", site = "https://indianexpress.com", feeds = ["https://indianexpress.com/feed/"] }
+thewire_in    = { name = "The Wire",       country = "IN", lang = "en", kind = "independent", site = "https://thewire.in", feeds = ["https://thewire.in/feed"] }
+theprint      = { name = "ThePrint",       country = "IN", lang = "en", kind = "independent", site = "https://theprint.in", feeds = ["https://theprint.in/feed/"] }
+
+# Pakistán
+dawn          = { name = "Dawn",           country = "PK", lang = "en", kind = "private", site = "https://www.dawn.com", feeds = ["https://www.dawn.com/feeds/home"] }
+tribune_pk    = { name = "The Express Tribune", country = "PK", lang = "en", kind = "private", site = "https://tribune.com.pk", feeds = ["https://tribune.com.pk/feed/home"] }
+thenews_pk    = { name = "The News International", country = "PK", lang = "en", kind = "private", site = "https://www.thenews.com.pk", feeds = ["https://www.thenews.com.pk/rss/1/1"] }
+arynews       = { name = "ARY News",       country = "PK", lang = "en", kind = "private", site = "https://arynews.tv", feeds = ["https://arynews.tv/feed/"] }
+geo_tv        = { name = "Geo News",       country = "PK", lang = "en", kind = "private", site = "https://www.geo.tv", feeds = ["https://www.geo.tv/rss/1/1"] }
+
+# Bangladés
+dailystar_bd  = { name = "The Daily Star (BD)", country = "BD", lang = "en", kind = "private", site = "https://www.thedailystar.net", feeds = ["https://www.thedailystar.net/frontpage/rss.xml"] }
+prothomalo    = { name = "Prothom Alo (EN)", country = "BD", lang = "en", kind = "private", site = "https://en.prothomalo.com", feeds = ["https://en.prothomalo.com/feed"] }
+dhakatribune  = { name = "Dhaka Tribune",  country = "BD", lang = "en", kind = "private", site = "https://www.dhakatribune.com", feeds = ["https://www.dhakatribune.com/feed"] }
+tbsnews       = { name = "The Business Standard", country = "BD", lang = "en", kind = "private", site = "https://www.tbsnews.net", feeds = ["https://www.tbsnews.net/rss.xml"] }
+
+# Myanmar
+irrawaddy     = { name = "The Irrawaddy",  country = "MM", lang = "en", kind = "independent", site = "https://www.irrawaddy.com", feeds = ["https://www.irrawaddy.com/feed"] }
+mizzima       = { name = "Mizzima",        country = "MM", lang = "en", kind = "independent", site = "https://eng.mizzima.com", feeds = ["https://eng.mizzima.com/feed"] }
+myanmarnow    = { name = "Myanmar Now",    country = "MM", lang = "en", kind = "independent", site = "https://myanmar-now.org/en", feeds = ["https://myanmar-now.org/en/feed/"] }
+dvb           = { name = "Democratic Voice of Burma", country = "MM", lang = "en", kind = "independent", site = "https://english.dvb.no", feeds = ["https://english.dvb.no/feed/"] }
+frontiermm    = { name = "Frontier Myanmar", country = "MM", lang = "en", kind = "independent", site = "https://www.frontiermyanmar.net/en", feeds = ["https://www.frontiermyanmar.net/en/feed/"] }
+gnlm          = { name = "Global New Light of Myanmar", country = "MM", lang = "en", kind = "state", site = "https://www.gnlm.com.mm", feeds = ["https://www.gnlm.com.mm/feed/"] }
+
+# China
+xinhua        = { name = "Xinhua (EN)",    country = "CN", lang = "en", kind = "state",   site = "https://english.news.cn", feeds = ["http://www.xinhuanet.com/english/rss/chinarss.xml", "http://www.xinhuanet.com/english/rss/worldrss.xml"] }
+chinadaily    = { name = "China Daily",    country = "CN", lang = "en", kind = "state",   site = "https://www.chinadaily.com.cn", feeds = ["http://www.chinadaily.com.cn/rss/china_rss.xml"] }
+globaltimes   = { name = "Global Times",   country = "CN", lang = "en", kind = "state",   site = "https://www.globaltimes.cn", feeds = ["https://www.globaltimes.cn/rss/outbrain.xml"] }
+cgtn          = { name = "CGTN",           country = "CN", lang = "en", kind = "state",   site = "https://www.cgtn.com", feeds = ["https://www.cgtn.com/subscribe/rss/section/world.xml"] }
+scmp          = { name = "South China Morning Post", country = "CN", lang = "en", kind = "private", site = "https://www.scmp.com", feeds = ["https://www.scmp.com/rss/4/feed"] }
+sixthtone     = { name = "Sixth Tone",     country = "CN", lang = "en", kind = "state",   site = "https://www.sixthtone.com", feeds = ["https://www.sixthtone.com/rss"] }
+
+# Corea del Sur
+yonhap        = { name = "Yonhap (EN)",    country = "KR", lang = "en", kind = "agency",  site = "https://en.yna.co.kr", feeds = ["https://en.yna.co.kr/RSS/news.xml"] }
+koreaherald   = { name = "The Korea Herald", country = "KR", lang = "en", kind = "private", site = "https://www.koreaherald.com", feeds = ["http://www.koreaherald.com/common/rss_xml.php?ct=102"] }
+koreatimes    = { name = "The Korea Times", country = "KR", lang = "en", kind = "private", site = "https://www.koreatimes.co.kr", feeds = ["https://www.koreatimes.co.kr/www/rss/nation.xml"] }
+hankyoreh     = { name = "The Hankyoreh (EN)", country = "KR", lang = "en", kind = "private", site = "https://english.hani.co.kr", feeds = ["https://english.hani.co.kr/rss/"] }
+
+# Japón
+japantimes    = { name = "The Japan Times", country = "JP", lang = "en", kind = "private", site = "https://www.japantimes.co.jp", feeds = ["https://www.japantimes.co.jp/feed/"] }
+kyodo         = { name = "Kyodo News (EN)", country = "JP", lang = "en", kind = "agency", site = "https://english.kyodonews.net", feeds = ["https://english.kyodonews.net/rss/news.xml"] }
+yomiuri_en    = { name = "The Japan News (Yomiuri)", country = "JP", lang = "en", kind = "private", site = "https://japannews.yomiuri.co.jp", feeds = ["https://japannews.yomiuri.co.jp/feed/"] }
+nhk_ja        = { name = "NHK ニュース",     country = "JP", lang = "ja", kind = "public",  site = "https://www3.nhk.or.jp/news", feeds = ["https://www3.nhk.or.jp/rss/news/cat0.xml"] }
+asahi         = { name = "朝日新聞",          country = "JP", lang = "ja", kind = "private", site = "https://www.asahi.com", feeds = ["https://www.asahi.com/rss/asahi/newsheadlines.rdf"] }
+mainichi      = { name = "毎日新聞",          country = "JP", lang = "ja", kind = "private", site = "https://mainichi.jp", feeds = ["https://mainichi.jp/rss/etc/mainichi-flash.rss"] }
+
+# Taiwán
+focustaiwan   = { name = "Focus Taiwan (CNA)", country = "TW", lang = "en", kind = "public", site = "https://focustaiwan.tw", feeds = ["https://focustaiwan.tw/rss"] }
+taipeitimes   = { name = "Taipei Times",   country = "TW", lang = "en", kind = "private", site = "https://www.taipeitimes.com", feeds = ["https://www.taipeitimes.com/xml/index.rss"] }
+taiwannews    = { name = "Taiwan News",    country = "TW", lang = "en", kind = "private", site = "https://www.taiwannews.com.tw", feeds = ["https://www.taiwannews.com.tw/rss"] }
+
+# Tailandia
+bangkokpost   = { name = "Bangkok Post",   country = "TH", lang = "en", kind = "private", site = "https://www.bangkokpost.com", feeds = ["https://www.bangkokpost.com/rss/data/topstories.xml"] }
+khaosod       = { name = "Khaosod English", country = "TH", lang = "en", kind = "private", site = "https://www.khaosodenglish.com", feeds = ["https://www.khaosodenglish.com/feed/"] }
+nationthai    = { name = "The Nation Thailand", country = "TH", lang = "en", kind = "private", site = "https://www.nationthailand.com", feeds = ["https://www.nationthailand.com/rss"] }
+
+# Vietnam
+vnexpress     = { name = "VnExpress International", country = "VN", lang = "en", kind = "private", site = "https://e.vnexpress.net", feeds = ["https://e.vnexpress.net/rss/news.rss"] }
+tuoitre       = { name = "Tuoi Tre News",  country = "VN", lang = "en", kind = "private", site = "https://tuoitrenews.vn", feeds = ["https://tuoitrenews.vn/rss/news.rss"] }
+vietnamplus   = { name = "VietnamPlus",    country = "VN", lang = "en", kind = "state",   site = "https://en.vietnamplus.vn", feeds = ["https://en.vietnamplus.vn/rss/news.rss"] }
+
+# Filipinas
+inquirer      = { name = "Philippine Daily Inquirer", country = "PH", lang = "en", kind = "private", site = "https://newsinfo.inquirer.net", feeds = ["https://newsinfo.inquirer.net/feed"] }
+rappler       = { name = "Rappler",        country = "PH", lang = "en", kind = "independent", site = "https://www.rappler.com", feeds = ["https://www.rappler.com/feed/"] }
+philstar      = { name = "The Philippine Star", country = "PH", lang = "en", kind = "private", site = "https://www.philstar.com", feeds = ["https://www.philstar.com/rss/headlines"] }
+gmanews       = { name = "GMA News",       country = "PH", lang = "en", kind = "private", site = "https://www.gmanetwork.com/news", feeds = ["https://data.gmanetwork.com/gno/rss/news/feed.xml"] }
+pna           = { name = "Philippine News Agency", country = "PH", lang = "en", kind = "state", site = "https://www.pna.gov.ph", feeds = ["https://www.pna.gov.ph/rss"] }
+
+# Malasia
+thestar_my    = { name = "The Star (Malasia)", country = "MY", lang = "en", kind = "private", site = "https://www.thestar.com.my", feeds = ["https://www.thestar.com.my/rss/News/Nation"] }
+malaymail     = { name = "Malay Mail",     country = "MY", lang = "en", kind = "private", site = "https://www.malaymail.com", feeds = ["https://www.malaymail.com/feed/rss/malaysia"] }
+fmt           = { name = "Free Malaysia Today", country = "MY", lang = "en", kind = "private", site = "https://www.freemalaysiatoday.com", feeds = ["https://www.freemalaysiatoday.com/feed/"] }
+
+# Singapur
+straitstimes  = { name = "The Straits Times", country = "SG", lang = "en", kind = "private", site = "https://www.straitstimes.com", feeds = ["https://www.straitstimes.com/news/singapore/rss.xml"] }
+cna           = { name = "CNA",            country = "SG", lang = "en", kind = "state",   site = "https://www.channelnewsasia.com", feeds = ["https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml"] }
+todayonline   = { name = "TODAY",          country = "SG", lang = "en", kind = "private", site = "https://www.todayonline.com", feeds = ["https://www.todayonline.com/feed"] }
+
+# Indonesia
+jakartapost   = { name = "The Jakarta Post", country = "ID", lang = "en", kind = "private", site = "https://www.thejakartapost.com", feeds = ["https://www.thejakartapost.com/rss"] }
+antara_en     = { name = "ANTARA (EN)",    country = "ID", lang = "en", kind = "state",   site = "https://en.antaranews.com", feeds = ["https://en.antaranews.com/rss/news.xml"] }
+detik         = { name = "detikcom",       country = "ID", lang = "id", kind = "private", site = "https://www.detik.com", feeds = ["https://rss.detik.com/index.php/detikcom"] }
+kompas        = { name = "Kompas",         country = "ID", lang = "id", kind = "private", site = "https://www.kompas.com", feeds = ["https://www.kompas.com/rss"] }
+
+# Australia
+abc_au        = { name = "ABC News (Australia)", country = "AU", lang = "en", kind = "public", site = "https://www.abc.net.au/news", feeds = ["https://www.abc.net.au/news/feed/51120/rss.xml"] }
+guardian_au   = { name = "The Guardian Australia", country = "AU", lang = "en", kind = "private", site = "https://www.theguardian.com/australia-news", feeds = ["https://www.theguardian.com/australia-news/rss"], gnews = false }
+smh           = { name = "The Sydney Morning Herald", country = "AU", lang = "en", kind = "private", site = "https://www.smh.com.au", feeds = ["https://www.smh.com.au/rss/feed.xml"] }
+sbs           = { name = "SBS News",       country = "AU", lang = "en", kind = "public",  site = "https://www.sbs.com.au/news", feeds = ["https://www.sbs.com.au/news/feed"] }
+newscomau     = { name = "news.com.au",    country = "AU", lang = "en", kind = "private", site = "https://www.news.com.au", feeds = ["https://www.news.com.au/content-feeds/latest-news-national/"] }
+
+# Nueva Zelanda
+rnz           = { name = "RNZ",            country = "NZ", lang = "en", kind = "public",  site = "https://www.rnz.co.nz", feeds = ["https://www.rnz.co.nz/rss/national.xml"] }
+nzherald      = { name = "NZ Herald",      country = "NZ", lang = "en", kind = "private", site = "https://www.nzherald.co.nz", feeds = ["https://www.nzherald.co.nz/arc/outboundfeeds/rss/section/nz/?outputType=xml&_website=nzh"] }
+stuff         = { name = "Stuff",          country = "NZ", lang = "en", kind = "private", site = "https://www.stuff.co.nz", feeds = ["https://www.stuff.co.nz/rss"] }
+onenews       = { name = "1News",          country = "NZ", lang = "en", kind = "public",  site = "https://www.1news.co.nz", feeds = ["https://www.1news.co.nz/arc/outboundfeeds/rss/?outputType=xml"] }
+
+# ───────────────── Añadidos para equilibrar la orientación editorial ─────────────────
+# (cada país debería tener, siempre que exista, medios de distinta línea editorial;
+#  ver config/leans.toml). Los que llevan feeds = [] se obtienen por la red de seguridad.
+nypost         = { name = "New York Post",       country = "US", lang = "en", kind = "private", site = "https://nypost.com", feeds = ["https://nypost.com/feed/"] }
+wsj            = { name = "The Wall Street Journal", country = "US", lang = "en", kind = "private", site = "https://www.wsj.com", feeds = ["https://feeds.a.dj.com/rss/RSSWorldNews.xml"] }
+washingtonexaminer = { name = "Washington Examiner", country = "US", lang = "en", kind = "private", site = "https://www.washingtonexaminer.com", feeds = ["https://www.washingtonexaminer.com/feed"] }
+nationalreview = { name = "National Review",     country = "US", lang = "en", kind = "private", site = "https://www.nationalreview.com", feeds = ["https://www.nationalreview.com/feed/"] }
+huffpost       = { name = "HuffPost",            country = "US", lang = "en", kind = "private", site = "https://www.huffpost.com", feeds = ["https://www.huffpost.com/section/front-page/feed"] }
+dailymail      = { name = "Daily Mail",          country = "GB", lang = "en", kind = "private", site = "https://www.dailymail.co.uk", feeds = ["https://www.dailymail.co.uk/articles.rss"] }
+newstatesman   = { name = "New Statesman",       country = "GB", lang = "en", kind = "private", site = "https://www.newstatesman.com", feeds = ["https://www.newstatesman.com/feed"] }
+spectator      = { name = "The Spectator",       country = "GB", lang = "en", kind = "private", site = "https://www.spectator.co.uk", feeds = ["https://www.spectator.co.uk/feed"] }
+taz            = { name = "taz",                 country = "DE", lang = "de", kind = "independent", site = "https://taz.de", feeds = [] }
+bild           = { name = "Bild",                country = "DE", lang = "de", kind = "private", site = "https://www.bild.de", feeds = [] }
+ilgiornale     = { name = "il Giornale",         country = "IT", lang = "it", kind = "private", site = "https://www.ilgiornale.it", feeds = [] }
+larazon        = { name = "La Razón",            country = "ES", lang = "es", kind = "private", site = "https://www.larazon.es", feeds = [] }
+elconfidencial = { name = "El Confidencial",     country = "ES", lang = "es", kind = "private", site = "https://www.elconfidencial.com", feeds = ["https://rss.elconfidencial.com/espana/"] }
+cartacapital   = { name = "CartaCapital",        country = "BR", lang = "pt", kind = "private", site = "https://www.cartacapital.com.br", feeds = ["https://www.cartacapital.com.br/feed/"] }
+gazetadopovo   = { name = "Gazeta do Povo",      country = "BR", lang = "pt", kind = "private", site = "https://www.gazetadopovo.com.br", feeds = [] }
+wpolityce      = { name = "wPolityce",           country = "PL", lang = "pl", kind = "private", site = "https://wpolityce.pl", feeds = [] }
+telegraaf      = { name = "De Telegraaf",        country = "NL", lang = "nl", kind = "private", site = "https://www.telegraaf.nl", feeds = [] }
+svd            = { name = "Svenska Dagbladet",   country = "SE", lang = "sv", kind = "private", site = "https://www.svd.se", feeds = ["https://www.svd.se/feed/articles.rss"] }
+koreajoongang  = { name = "Korea JoongAng Daily", country = "KR", lang = "en", kind = "private", site = "https://koreajoongangdaily.joins.com", feeds = [] }
+torontostar    = { name = "Toronto Star",        country = "CA", lang = "en", kind = "private", site = "https://www.thestar.com", feeds = [] }

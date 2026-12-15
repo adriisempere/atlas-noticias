@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["scripts/**", "config/**", "site/js/**", "tests/**", ".github/workflows/tests.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Python (feeds, agrupación, pipeline completo, configuración real)
+        run: python -m unittest discover -s tests -v
+      - name: JavaScript (filtros, orientación, traducción, precaché)
+        run: node --test tests/filters.test.mjs tests/lean.test.mjs tests/translate.test.mjs tests/sw.test.mjs

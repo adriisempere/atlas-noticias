@@ -1,0 +1,81 @@
+name: Actualizar noticias y desplegar
+
+# Descarga los feeds, genera los JSON y publica la web en GitHub Pages.
+# Los datos NO se guardan en el repositorio: se generan en cada ejecución y viajan dentro del artefacto de Pages.
+on:
+  schedule:
+    - cron: "11,41 * * * *"      # dos veces por hora, fuera de la hora en punto (GitHub retrasa los cron de :00)
+  workflow_dispatch:              # botón «Run workflow» en la pestaña Actions
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "tests/**", ".github/workflows/tests.yml"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write                  # solo para el paso «keepalive»
+
+concurrency:
+  group: pages
+  cancel-in-progress: false       # no se interrumpe un despliegue en curso
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validar la configuración
+        run: python scripts/fetch_news.py --check-config
+
+      # Última copia buena de cada feed (si un medio falla hoy, se usa lo de ayer) y traducciones ya hechas.
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: cache-${{ github.run_id }}
+          restore-keys: cache-
+
+      - name: Descargar y procesar noticias
+        # Termina con error (y NO se despliega) si no se obtiene ninguna noticia: así la web conserva la última versión buena.
+        env:
+          # Opcional: solo se usa si activas [translate] en config/settings.toml (ver DEPLOY.md).
+          TRANSLATE_API_KEY: ${{ secrets.TRANSLATE_API_KEY }}
+        run: python scripts/fetch_news.py --summary "$GITHUB_STEP_SUMMARY" -v
+
+      - name: Versionar la caché del navegador
+        run: sed -i "s/__BUILD__/${GITHUB_SHA::10}/" site/sw.js
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  keepalive:
+    # GitHub desactiva los flujos programados tras 60 días sin actividad en el repositorio.
+    # Como aquí nunca se hace commit de datos, se «reactiva» el propio flujo en cada ejecución programada.
+    needs: deploy
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mantener activo el flujo programado
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update-and-deploy.yml/enable"

@@ -1,0 +1,97 @@
+# Atlas · noticias de cada país y las dos versiones de cada conflicto
+
+Aplicación web (PWA instalable) que reúne los titulares más relevantes de **65 países** y, en cada
+**conflicto armado**, los de los medios de **ambos bandos** más medios internacionales, para poder compararlos.
+Se despliega gratis en **GitHub Pages** y se actualiza sola cada ~30 minutos con **GitHub Actions**.
+
+> Guía de despliegue paso a paso: **[DEPLOY.md](DEPLOY.md)**
+
+## Qué hace
+
+- **Mapa de países** (casillas) coloreado por actividad de las últimas 24 h, buscador de país y filtro por región; en móvil, lista por regiones.
+- **Páginas de país y «Mundo»**: titulares ordenados por relevancia o por fecha, agrupados por suceso («6 medios lo cuentan», con las 6 versiones desplegables).
+- **Filtros**: texto (sin distinguir tildes), sección, medio, tipo de medio (privado, público, estatal, agencia, independiente), idioma, periodo (6 h – 7 días), solo con imagen, ocultar leídas. El estado de los filtros va en la URL: se puede compartir una vista filtrada.
+- **Conflictos** (Ucrania–Rusia, Gaza–Israel, Líbano–Israel, Irán–EE. UU.–Israel, Sudán, RDC–M23, Myanmar):
+  barra de equilibrio entre bandos, columnas por bando, cronología, y la sección **«Mismo suceso, versiones distintas»** que alinea cómo lo cuenta cada lado.
+- **Orientación editorial (izquierda ↔ derecha)** en todos los países, no solo en los conflictos: cada medio lleva una etiqueta orientativa
+  (izquierda · centro-izquierda · centro · centro-derecha · derecha) con su base (AllSides, Media Bias/Fact Check, línea editorial o estimación propia),
+  un filtro «Orientación», un **panorama** del reparto de los titulares y la sección **«Mismo suceso, distintas orientaciones»**, que pone lado a lado cómo lo cuentan medios de izquierda y de derecha.
+- **Traducción de titulares**: botón «Traducir» en cada titular de otro idioma, interruptor «Traducir titulares», idioma de destino a elegir y el original siempre visible debajo.
+- **Búsqueda global** en todos los países, **guardados** y **leídas** (en el navegador), **panel de fuentes** con el estado de cada feed y explicación del método.
+- Tema claro/oscuro, densidad, imágenes y resúmenes opcionales; **funciona sin conexión** (service worker); accesible por teclado (`/` enfoca la búsqueda).
+
+## Cómo funciona
+
+```
+config/*.toml ──► scripts/fetch_news.py ──► site/data/*.json ──► site/ (HTML + JS + CSS estáticos)
+   medios, países,     descarga RSS/Atom, limpia,        un JSON por país,       GitHub Pages
+   conflictos          agrupa por suceso, puntúa         conflicto y «mundo»
+```
+
+1. **Descarga** (solo biblioteca estándar de Python 3.12): ~390 URL en paralelo (335 feeds de medios y 55 ediciones de Google News), con límites por servidor, reintentos, tamaño máximo y caché de la última copia buena.
+   Si un feed falla se usa la copia guardada; si tampoco existe, una búsqueda `site:dominio` en Google News; y si falla todo, el medio se marca «sin datos» en el panel de fuentes.
+2. **Normalización**: fechas de cualquier formato, imágenes, resumen limpio, categoría (por sección del feed, ruta de la URL, etiquetas o palabras del titular), deduplicado.
+3. **Agrupación por suceso**: similitud TF-IDF entre titulares (y resúmenes), con las cifras («2,15», «6.4», «2-1») como señal fuerte. Prioriza no unir sucesos distintos antes que unir todos los iguales.
+4. **Relevancia**: sube con el número de medios distintos que cuentan lo mismo, con la posición en la portada del medio y con la recencia (vida media de 18 h). No hay criterio editorial.
+5. **Conflictos**: cada medio pertenece a un bando; se filtran sus noticias por palabras clave del conflicto y, si un bando tiene pocas, se completa con búsquedas por medio.
+6. **Orientación**: `config/leans.toml` asigna a cada medio una etiqueta de la escala de 5 niveles y su base. El proceso la valida (los medios estatales no se pueden etiquetar) y la exporta en `sources.json`; la web la muestra y permite filtrar y comparar. No se calcula por contenido ni cambia la relevancia.
+7. **Traducción** (opcional en el proceso): si configuras DeepL o LibreTranslate, los titulares más relevantes de cada ámbito se traducen durante la actualización, una sola vez cada uno y con tope mensual. Si no, la web traduce en el navegador (ver abajo).
+
+## Probar en local
+
+```bash
+python scripts/fetch_news.py --demo          # datos de EJEMPLO, sin red (titulares inventados)
+python -m http.server -d site 8000           # abre http://localhost:8000
+python scripts/fetch_news.py -v              # datos reales (necesita internet)
+python scripts/fetch_news.py --only ES UA ucrania-rusia WORLD -v   # solo algunos ámbitos
+python scripts/fetch_news.py --check-config  # valida config/*.toml
+```
+
+Requisitos: Python ≥ 3.11 (para `tomllib`). No hay dependencias que instalar.
+
+## Personalizar (todo está en `config/`)
+
+**Añadir un medio** (`sources.toml`):
+
+```toml
+elpais = { name = "El País", country = "ES", lang = "es", kind = "private", site = "https://elpais.com", feeds = ["https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada"] }
+# ¡Una sola línea! TOML no admite saltos de línea dentro de { ... }
+# kind: private | public | state | agency | independent
+# feeds también admite { url = "...", category = "deportes" } para fijar la sección de un feed
+# gnews = false  → no usar Google News como respaldo (útil si dos entradas comparten dominio)
+```
+
+**Añadir un país** (`countries.toml`): `XX = { name, region, lang, tile = [columna, fila], sources = [...] }` con `tile` libre en la cuadrícula de 26×13 (no puede repetirse).
+
+**Añadir un conflicto** (`conflicts.toml`): nombre, resumen neutral, `keywords` (y opcionalmente `require`, `exclude`, `query`), la lista de `sides` y qué medios pertenecen a cada bando. Cada bando necesita al menos un medio propio.
+La validación (`--check-config`) avisa de referencias rotas, casillas repetidas, medios sin usar y bandos sin medios.
+
+**Orientación de un medio** (`leans.toml`): una línea por medio, `id = ["center-left", "editorial"]` (escala `left`, `center-left`, `center`, `center-right`, `right`; base `allsides`, `mbfc`, `editorial` o `estimate`).
+Para cambiar una etiqueta, edítala; para quitarla, borra la línea. Un medio estatal no admite etiqueta y `--check-config` lo rechaza. Las etiquetas se entienden dentro del contexto político de **cada país**.
+
+**Traducción en el servidor** (`settings.toml`, sección `[translate]`, apagada por defecto): `provider = "deepl"` o `"libretranslate"`, y la clave como *secret* `TRANSLATE_API_KEY` del repositorio (nunca en el fichero). Ver DEPLOY.md.
+
+**Ajustes** (`settings.toml`): tiempos de espera, antigüedad máxima, topes por medio, umbral de agrupación, vida media de la relevancia.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v      # feeds, fechas, agrupación, pipeline completo con servidor HTTP local, orientación, traducción del servidor
+node --test tests/filters.test.mjs tests/lean.test.mjs tests/translate.test.mjs tests/sw.test.mjs
+                                             # filtros y URL · orientación · traducción en el navegador · precaché del service worker
+python tests/ui_check.py                     # Chrome headless: consola/CSP, desbordes, interacciones, orientación, traducción, PWA sin conexión (requiere playwright)
+```
+
+## Límites que conviene conocer
+
+- **Las URL de los feeds se escribieron sin poder comprobarlas en vivo.** Algunos medios habrán cambiado su RSS: el primer despliegue mostrará cuáles en la pestaña **Fuentes** y en el resumen de la ejecución de Actions. Se corrigen en `config/sources.toml`.
+- **La orientación es orientativa y discutible.** Es una etiqueta por medio (no por artículo), fijada a mano y contextual a cada país; no mide veracidad ni calidad y «centro» no significa «neutral». Alrededor del 60 % de las etiquetas son **estimaciones propias** (la web lo indica): revísalas y corrígelas en `config/leans.toml`. Los medios estatales y buena parte de las agencias quedan «sin clasificar».
+- **La traducción es automática**: sirve para entender de qué va una noticia, no para citarla. La traducción local solo existe en Chrome y Edge de escritorio (la API `Translator`); en móvil, Firefox y Safari hay que activar la traducción en línea (MyMemory, que envía el titular a un tercero y tiene un límite diario) o usar el enlace a Google Traductor. Si configuras DeepL o LibreTranslate, los titulares más relevantes llegan ya traducidos.
+- Los titulares se muestran en su idioma original; con la traducción activa, el original queda visible debajo.
+- Los bandos se asignan **por medio, no por contenido**. La etiqueta de tipo de medio describe propiedad y financiación, no veracidad.
+- Cuando se usa Google News como respaldo, el enlace pasa por un redireccionamiento de Google antes de abrir la web del medio.
+- Las agrupaciones por suceso son heurísticas: aciertan en la mayoría de los casos, pero pueden dejar separadas noticias del mismo hecho si se redactan muy distinto.
+
+## Aviso
+
+Atlas solo muestra titulares, resúmenes breves y enlaces publicados en canales RSS públicos; el contenido pertenece a cada medio y cada tarjeta enlaza a su origen.

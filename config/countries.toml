@@ -1,0 +1,94 @@
+# Países y portada mundial.
+#
+#   name    : nombre en español
+#   region  : agrupación del mapa y de la lista
+#   lang    : idioma principal (solo informativo)
+#   hl/ceid : parámetros de Google News para la red de seguridad del país (opcional)
+#   gnews   : false si Google News no tiene edición para ese país
+#   tile    : [columna, fila] en el mapa de teselas de la portada
+#   sources : ids de medios (ver sources.toml). Un país sin medios propios usa solo Google News.
+#
+# Para añadir un país: copia una línea, cambia el código ISO y elige una casilla libre del mapa.
+
+regions = ["América", "Europa", "Oriente Medio", "África", "Asia-Pacífico"]
+
+[world]
+name = "Mundo"
+sources = ["bbc_world", "guardian_world", "aljazeera", "dw_en", "france24_en", "npr_world", "nyt_world", "skynews_world", "euronews_en", "un_news", "reuters", "apnews", "afp", "bbc_mundo", "dw_es", "france24_es", "cnn_es", "cnn_intl"]
+
+[countries]
+
+# ── América ──
+CA = { name = "Canadá",         region = "América", lang = "en", hl = "en-CA", tile = [3, 1],  sources = ["cbc", "globeandmail", "ctvnews", "globalnews", "nationalpost", "torontostar"] }
+US = { name = "Estados Unidos", region = "América", lang = "en", hl = "en-US", tile = [3, 3],  sources = ["nyt_us", "npr", "wapo", "cbsnews", "abcnews", "nbcnews", "foxnews", "pbs", "thehill", "politico", "propublica", "latimes", "nypost", "wsj", "washingtonexaminer", "nationalreview", "huffpost"] }
+MX = { name = "México",         region = "América", lang = "es", hl = "es-419", tile = [3, 5],  sources = ["eluniversal_mx", "jornada", "milenio", "excelsior", "animalpolitico", "sinembargo"] }
+CU = { name = "Cuba",           region = "América", lang = "es", hl = "es-419", tile = [5, 5],  sources = ["cubadebate", "granma", "catorceymedio", "diariodecuba", "cibercuba"] }
+CO = { name = "Colombia",       region = "América", lang = "es", hl = "es-419", tile = [4, 7],  sources = ["eltiempo", "elespectador", "semana", "lasillavacia"] }
+VE = { name = "Venezuela",      region = "América", lang = "es", hl = "es-419", tile = [5, 7],  sources = ["elnacional", "efectococuyo", "elpitazo", "talcual", "vtv"] }
+PE = { name = "Perú",           region = "América", lang = "es", hl = "es-419", tile = [4, 8],  sources = ["elcomercio_pe", "rpp", "larepublica_pe", "andina"] }
+BR = { name = "Brasil",         region = "América", lang = "pt", hl = "pt-BR", ceid = "BR:pt-419", tile = [6, 8], sources = ["g1", "folha", "uol", "estadao", "agenciabrasil", "cnnbrasil", "cartacapital", "gazetadopovo"] }
+CL = { name = "Chile",          region = "América", lang = "es", hl = "es-419", tile = [4, 10], sources = ["latercera", "biobio", "elmostrador", "cooperativa", "t13"] }
+AR = { name = "Argentina",      region = "América", lang = "es", hl = "es-419", tile = [5, 10], sources = ["clarin", "lanacion_ar", "infobae", "pagina12", "perfil", "ambito"] }
+
+# ── Europa ──
+IE = { name = "Irlanda",        region = "Europa", lang = "en", hl = "en-IE", tile = [8, 3],  sources = ["rte", "thejournal", "irishtimes"] }
+GB = { name = "Reino Unido",    region = "Europa", lang = "en", hl = "en-GB", tile = [9, 3],  sources = ["bbc_uk", "guardian_uk", "skynews_uk", "independent", "telegraph", "dailymail", "newstatesman", "spectator"] }
+NL = { name = "Países Bajos",   region = "Europa", lang = "nl", hl = "nl",    tile = [10, 3], sources = ["nos", "nu_nl", "dutchnews", "volkskrant", "telegraaf"] }
+DE = { name = "Alemania",       region = "Europa", lang = "de", hl = "de",    tile = [11, 3], sources = ["tagesschau", "spiegel", "zeit", "faz", "sueddeutsche", "welt", "dw_de", "taz", "bild"] }
+PL = { name = "Polonia",        region = "Europa", lang = "pl", hl = "pl",    tile = [12, 3], sources = ["notespoland", "tvn24", "onet", "rmf24", "wpolityce"] }
+UA = { name = "Ucrania",        region = "Europa", lang = "en", hl = "uk",    tile = [13, 3], sources = ["kyivindependent", "ukrpravda", "ukrinform", "kyivpost", "euromaidan", "unian", "suspilne"] }
+RU = { name = "Rusia",          region = "Europa", lang = "en", hl = "ru",    tile = [14, 2], sources = ["tass_en", "rt_en", "sputnik_en", "meduza_en", "moscowtimes", "interfax_ru", "kommersant", "ria_ru", "izvestia", "rbc_ru"] }
+NO = { name = "Noruega",        region = "Europa", lang = "no", hl = "no",    tile = [11, 1], sources = ["nrk", "vg", "thelocal_no"] }
+SE = { name = "Suecia",         region = "Europa", lang = "sv", hl = "sv",    tile = [12, 1], sources = ["svt", "dn_se", "aftonbladet", "thelocal_se", "svd"] }
+FR = { name = "Francia",        region = "Europa", lang = "fr", hl = "fr",    tile = [9, 4],  sources = ["lemonde", "lefigaro", "liberation", "franceinfo", "france24_fr", "vingtminutes"] }
+BE = { name = "Bélgica",        region = "Europa", lang = "nl", hl = "nl",    tile = [10, 4], sources = ["brusselstimes", "vrt", "rtbf"] }
+AT = { name = "Austria",        region = "Europa", lang = "de", hl = "de",    tile = [11, 4], sources = ["derstandard", "orf"] }
+HU = { name = "Hungría",        region = "Europa", lang = "hu", hl = "hu",    tile = [12, 4], sources = ["dailynewshu", "hungarytoday", "indexhu"] }
+RO = { name = "Rumanía",        region = "Europa", lang = "ro", hl = "ro",    tile = [13, 4], sources = ["romaniainsider", "digi24", "hotnews"] }
+PT = { name = "Portugal",       region = "Europa", lang = "pt", hl = "pt-PT", tile = [8, 5],  sources = ["publico_pt", "observador", "rtp", "expresso"] }
+ES = { name = "España",         region = "Europa", lang = "es", hl = "es",    tile = [9, 5],  sources = ["elpais", "elmundo", "rtve", "veinteminutos", "eldiario", "lavanguardia", "abc_es", "europapress", "publico_es", "elespanol", "larazon", "elconfidencial"] }
+CH = { name = "Suiza",          region = "Europa", lang = "de", hl = "de",    tile = [10, 5], sources = ["swissinfo", "nzz", "srf", "twentymin_ch"] }
+IT = { name = "Italia",         region = "Europa", lang = "it", hl = "it",    tile = [11, 5], sources = ["ansa", "repubblica", "corriere", "ilfatto", "lastampa", "ilgiornale"] }
+GR = { name = "Grecia",         region = "Europa", lang = "el", hl = "el",    tile = [12, 5], sources = ["ekathimerini", "keeptalking", "greekreporter", "ertnews"] }
+
+# ── Oriente Medio ──
+TR = { name = "Turquía",        region = "Oriente Medio", lang = "en", hl = "tr", tile = [14, 4], sources = ["hurriyet_dn", "anadolu_en", "duvar_en", "turkishminute", "dailysabah"] }
+SY = { name = "Siria",          region = "Oriente Medio", lang = "en", gnews = false, tile = [15, 4], sources = ["enabbaladi", "syriadirect", "sana"] }
+IQ = { name = "Irak",           region = "Oriente Medio", lang = "en", gnews = false, tile = [16, 4], sources = ["iraqinews", "rudaw", "kurdistan24", "shafaq"] }
+IR = { name = "Irán",           region = "Oriente Medio", lang = "en", gnews = false, tile = [17, 4], sources = ["tehrantimes", "presstv", "irna_en", "mehr_en", "tasnim_en", "iranintl", "iranwire"] }
+LB = { name = "Líbano",         region = "Oriente Medio", lang = "en", hl = "en", tile = [14, 5], sources = ["lorient", "naharnet", "almayadeen", "nna_lb", "dailystar_lb"] }
+QA = { name = "Catar",          region = "Oriente Medio", lang = "en", gnews = false, tile = [17, 5], sources = ["aljazeera", "dohanews", "gulftimes"] }
+EG = { name = "Egipto",         region = "Oriente Medio", lang = "en", hl = "en", tile = [13, 6], sources = ["egyptindep", "madamasr", "dailynewsegypt", "ahramonline"] }
+IL = { name = "Israel",         region = "Oriente Medio", lang = "en", hl = "en", tile = [14, 6], sources = ["timesofisrael", "jpost", "haaretz", "ynet", "israelhayom", "i24news", "mag972"] }
+PS = { name = "Palestina",      region = "Oriente Medio", lang = "en", gnews = false, tile = [15, 6], sources = ["wafa", "palchronicle", "mondoweiss", "memo", "mee", "maannews"] }
+SA = { name = "Arabia Saudí",   region = "Oriente Medio", lang = "en", hl = "en", tile = [16, 6], sources = ["arabnews", "aawsat", "alarabiya", "saudigazette"] }
+AE = { name = "Emiratos Árabes Unidos", region = "Oriente Medio", lang = "en", hl = "en", tile = [17, 6], sources = ["thenational", "gulfnews", "khaleejtimes"] }
+
+# ── África ──
+MA = { name = "Marruecos",      region = "África", lang = "en", hl = "fr", tile = [9, 6],   sources = ["moroccoworld", "hespress_en", "yabiladi"] }
+SD = { name = "Sudán",          region = "África", lang = "en", gnews = false, tile = [13, 7], sources = ["sudantribune", "dabanga", "sudanpost", "suna"] }
+ET = { name = "Etiopía",        region = "África", lang = "en", hl = "en", tile = [14, 8],  sources = ["addisstandard", "borkena", "fana"] }
+GH = { name = "Ghana",          region = "África", lang = "en", hl = "en", tile = [10, 9],  sources = ["myjoyonline", "citinewsroom", "ghanaweb"] }
+NG = { name = "Nigeria",        region = "África", lang = "en", hl = "en", tile = [11, 9],  sources = ["punch", "premiumtimes", "vanguard_ng", "thecable", "guardian_ng", "channelstv"] }
+CD = { name = "RD del Congo",   region = "África", lang = "fr", gnews = false, tile = [12, 10], sources = ["actualitecd", "sevensurseven", "radiookapi", "congoplanet"] }
+RW = { name = "Ruanda",         region = "África", lang = "en", gnews = false, tile = [13, 10], sources = ["newtimes", "ktpress", "taarifa"] }
+KE = { name = "Kenia",          region = "África", lang = "en", hl = "en", tile = [14, 10], sources = ["standardke", "thestarke", "kenyans", "nationke"] }
+ZA = { name = "Sudáfrica",      region = "África", lang = "en", hl = "en", tile = [12, 12], sources = ["news24", "dailymaverick", "mg_za", "ewn", "sabc"] }
+
+# ── Asia-Pacífico ──
+PK = { name = "Pakistán",       region = "Asia-Pacífico", lang = "en", hl = "en", tile = [18, 5], sources = ["dawn", "tribune_pk", "thenews_pk", "arynews", "geo_tv"] }
+IN = { name = "India",          region = "Asia-Pacífico", lang = "en", hl = "en-IN", tile = [19, 6], sources = ["toi", "thehindu", "ndtv", "hindustantimes", "indianexpress", "thewire_in", "theprint"] }
+BD = { name = "Bangladés",      region = "Asia-Pacífico", lang = "en", hl = "en", tile = [20, 6], sources = ["dailystar_bd", "prothomalo", "dhakatribune", "tbsnews"] }
+MM = { name = "Myanmar",        region = "Asia-Pacífico", lang = "en", gnews = false, tile = [21, 6], sources = ["irrawaddy", "mizzima", "myanmarnow", "dvb", "frontiermm", "gnlm"] }
+CN = { name = "China",          region = "Asia-Pacífico", lang = "en", gnews = false, tile = [21, 4], sources = ["xinhua", "chinadaily", "globaltimes", "cgtn", "scmp", "sixthtone"] }
+KR = { name = "Corea del Sur",  region = "Asia-Pacífico", lang = "en", hl = "ko", tile = [23, 4], sources = ["yonhap", "koreaherald", "koreatimes", "hankyoreh", "koreajoongang"] }
+JP = { name = "Japón",          region = "Asia-Pacífico", lang = "en", hl = "ja", tile = [24, 4], sources = ["japantimes", "kyodo", "yomiuri_en", "nhk_ja", "asahi", "mainichi"] }
+TW = { name = "Taiwán",         region = "Asia-Pacífico", lang = "en", hl = "zh-TW", tile = [23, 5], sources = ["focustaiwan", "taipeitimes", "taiwannews"] }
+TH = { name = "Tailandia",      region = "Asia-Pacífico", lang = "en", hl = "en", tile = [21, 7], sources = ["bangkokpost", "khaosod", "nationthai"] }
+VN = { name = "Vietnam",        region = "Asia-Pacífico", lang = "en", hl = "en", tile = [22, 7], sources = ["vnexpress", "tuoitre", "vietnamplus"] }
+PH = { name = "Filipinas",      region = "Asia-Pacífico", lang = "en", hl = "en-PH", tile = [24, 6], sources = ["inquirer", "rappler", "philstar", "gmanews", "pna"] }
+MY = { name = "Malasia",        region = "Asia-Pacífico", lang = "en", hl = "en", tile = [21, 8], sources = ["thestar_my", "malaymail", "fmt"] }
+SG = { name = "Singapur",       region = "Asia-Pacífico", lang = "en", hl = "en-SG", tile = [22, 9], sources = ["straitstimes", "cna", "todayonline"] }
+ID = { name = "Indonesia",      region = "Asia-Pacífico", lang = "en", hl = "id", tile = [23, 9], sources = ["jakartapost", "antara_en", "detik", "kompas"] }
+AU = { name = "Australia",      region = "Asia-Pacífico", lang = "en", hl = "en-AU", tile = [24, 11], sources = ["abc_au", "guardian_au", "smh", "sbs", "newscomau"] }
+NZ = { name = "Nueva Zelanda",  region = "Asia-Pacífico", lang = "en", hl = "en-NZ", tile = [25, 12], sources = ["rnz", "nzherald", "stuff", "onenews"] }

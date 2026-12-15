@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; font-src 'self'; connect-src 'self' https://api.mymemory.translated.net; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#E8EDF0">
+<meta name="description" content="Titulares de más de 60 países y, en cada conflicto armado, las noticias de los medios de ambos bandos.">
+<title>Atlas: noticias de cada país y las dos versiones de cada conflicto</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/theme-init.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#/" aria-label="Atlas, ir a la portada">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="2"/><rect x="13" y="2" width="9" height="9" rx="2" class="d1"/><rect x="2" y="13" width="9" height="9" rx="2" class="d2"/><rect x="13" y="13" width="9" height="9" rx="2" class="d3"/></svg>
+      <span>Atlas</span>
+    </a>
+    <form class="gsearch" id="gsearch" role="search">
+      <label class="search-wrap"><input id="gq" type="search" name="q" placeholder="Buscar" aria-label="Buscar noticias en todos los países" autocomplete="off" spellcheck="false"></label>
+    </form>
+    <div class="top-actions">
+      <button id="theme-btn" class="icon-btn" type="button" aria-label="Cambiar tema"></button>
+      <button id="settings-btn" class="icon-btn" type="button" aria-label="Ajustes"></button>
+    </div>
+    <nav class="nav" aria-label="Principal">
+      <a href="#/" data-nav="">Inicio</a>
+      <a href="#/mundo" data-nav="mundo">Mundo</a>
+      <a href="#/conflictos" data-nav="conflictos">Conflictos</a>
+      <a href="#/guardados" data-nav="guardados">Guardados<span class="badge" id="saved-n" hidden></span></a>
+      <a href="#/fuentes" data-nav="fuentes">Fuentes</a>
+    </nav>
+  </div>
+</header>
+<div id="banners"></div>
+<main id="main" tabindex="-1" class="wrap" aria-live="polite">
+  <noscript><p class="page">Atlas necesita JavaScript para mostrar las noticias.</p></noscript>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p id="foot-meta"></p>
+    <p>Atlas solo reúne titulares y enlaces públicos; cada noticia pertenece a su medio. <a href="#/fuentes">Fuentes y método</a></p>
+  </div>
+</footer>
+<div id="toasts" role="status" aria-live="polite"></div>
+<dialog id="settings" class="drawer" aria-label="Ajustes"></dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

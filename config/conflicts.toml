@@ -1,0 +1,292 @@
+# Conflictos en seguimiento.
+#
+# Idea central: para cada conflicto se recogen noticias de medios de CADA bando
+# (más medios de terceros países) y la web las muestra lado a lado.
+#
+# Campos de cada conflicto:
+#   name, since, region, summary  : texto de cabecera (breve y neutral)
+#   countries                     : países implicados (se resaltan en el mapa)
+#   keywords                      : una noticia entra si su título/resumen contiene alguna (sin tildes, minúsculas)
+#   require                       : (opcional) además debe contener alguna de estas
+#   exclude                       : (opcional) se descarta si contiene alguna de estas
+#   query                         : búsqueda de Google News para completar bandos con pocas noticias
+#   note                          : (opcional) limitación de cobertura que se muestra en la web
+#   sides                         : bandos. color = a | b | c | d (partes) o n (neutral); neutral = true para terceros
+#   sources                       : medios por bando. filter=false evita aplicar las palabras clave.
+#
+# Los bandos describen el ORIGEN o la línea declarada del medio (país, propiedad); no son un
+# juicio sobre su fiabilidad. Todos los medios muestran su tipo (privado, público, estatal...).
+# Para añadir un conflicto copia un bloque, cambia el id y rellena los datos.
+
+# ─────────────────────────────── Ucrania – Rusia ───────────────────────────────
+[conflicts.ucrania-rusia]
+name = "Ucrania – Rusia"
+since = 2022
+region = "Europa"
+summary = "Guerra iniciada con la invasión a gran escala de Ucrania por parte de Rusia el 24 de febrero de 2022. Continúan los combates y los ataques con drones y misiles, con negociaciones intermitentes mediadas por terceros países."
+countries = ["UA", "RU"]
+keywords = ["ukrain", "kyiv", "kiev", "kharkiv", "kharkov", "zaporizh", "kherson", "donetsk", "luhansk", "donbas", "crimea", "zelensk", "odesa", "odessa", "dnipro", "special military operation", "украин", "киев", "харьков", "донбасс", "зеленск", "спецоперац", "украї", "київ", "зеленськ"]
+query = "Ukraine OR Kyiv OR Zelensky OR Donbas"
+sides = [
+  { id = "ua",   label = "Ucrania",       color = "a", note = "Medios con sede en Ucrania." },
+  { id = "ru",   label = "Rusia",         color = "b", note = "Medios con sede en Rusia, sujetos a la legislación rusa sobre las fuerzas armadas, y medios independientes rusos en el exilio. Mira el tipo de cada medio." },
+  { id = "intl", label = "Internacional", color = "n", neutral = true, note = "Medios de terceros países y agencias." },
+]
+sources = [
+  { source = "kyivindependent", side = "ua" },
+  { source = "ukrpravda",       side = "ua" },
+  { source = "ukrinform",       side = "ua" },
+  { source = "kyivpost",        side = "ua" },
+  { source = "euromaidan",      side = "ua" },
+  { source = "unian",           side = "ua" },
+  { source = "tass_en",         side = "ru" },
+  { source = "rt_en",           side = "ru" },
+  { source = "sputnik_en",      side = "ru" },
+  { source = "ria_ru",          side = "ru" },
+  { source = "interfax_ru",     side = "ru" },
+  { source = "kommersant",      side = "ru" },
+  { source = "meduza_en",       side = "ru" },
+  { source = "moscowtimes",     side = "ru" },
+  { source = "bbc_world",       side = "intl" },
+  { source = "guardian_world",  side = "intl" },
+  { source = "aljazeera",       side = "intl" },
+  { source = "dw_en",           side = "intl" },
+  { source = "france24_en",     side = "intl" },
+  { source = "npr_world",       side = "intl" },
+  { source = "nyt_world",       side = "intl" },
+  { source = "skynews_world",   side = "intl" },
+  { source = "euronews_en",     side = "intl" },
+  { source = "reuters",         side = "intl" },
+  { source = "apnews",          side = "intl" },
+  { source = "afp",             side = "intl" },
+]
+
+# ─────────────────────────────── Gaza – Israel ───────────────────────────────
+[conflicts.gaza-israel]
+name = "Gaza – Israel"
+since = 2023
+region = "Oriente Medio"
+summary = "Conflicto armado entre Israel y Hamás en la Franja de Gaza, iniciado tras el ataque de Hamás del 7 de octubre de 2023. Desde octubre de 2025 existe un acuerdo de alto el fuego cuya aplicación sigue siendo disputada."
+countries = ["IL", "PS"]
+keywords = ["gaza", "hamas", "palestin", "west bank", "rafah", "khan younis", "hostage", "idf", "netanyahu", "jenin", "nablus", "unrwa", "israeli strike", "board of peace"]
+query = "Gaza OR Hamas OR Palestinian"
+sides = [
+  { id = "il",   label = "Israel",        color = "a", note = "Medios israelíes, incluidas voces críticas con el Gobierno." },
+  { id = "ps",   label = "Palestina",     color = "b", note = "Medios palestinos y medios de la región o la diáspora centrados en la perspectiva palestina. WAFA es la agencia de la Autoridad Palestina." },
+  { id = "intl", label = "Internacional", color = "n", neutral = true, note = "Medios de terceros países y agencias." },
+]
+sources = [
+  { source = "timesofisrael",  side = "il" },
+  { source = "jpost",          side = "il" },
+  { source = "haaretz",        side = "il" },
+  { source = "ynet",           side = "il" },
+  { source = "israelhayom",    side = "il" },
+  { source = "i24news",        side = "il" },
+  { source = "mag972",         side = "il" },
+  { source = "wafa",           side = "ps" },
+  { source = "palchronicle",   side = "ps" },
+  { source = "mondoweiss",     side = "ps" },
+  { source = "memo",           side = "ps" },
+  { source = "mee",            side = "ps" },
+  { source = "maannews",       side = "ps" },
+  { source = "bbc_world",      side = "intl" },
+  { source = "guardian_world", side = "intl" },
+  { source = "aljazeera",      side = "intl" },
+  { source = "dw_en",          side = "intl" },
+  { source = "france24_en",    side = "intl" },
+  { source = "npr_world",      side = "intl" },
+  { source = "nyt_world",      side = "intl" },
+  { source = "skynews_world",  side = "intl" },
+  { source = "reuters",        side = "intl" },
+  { source = "apnews",         side = "intl" },
+  { source = "un_news",        side = "intl" },
+]
+
+# ─────────────────────────────── Líbano – Israel ───────────────────────────────
+[conflicts.libano-israel]
+name = "Líbano – Israel"
+since = 2023
+region = "Oriente Medio"
+summary = "Enfrentamientos entre Israel y Hezbolá en territorio libanés, reactivados a gran escala en marzo de 2026 junto a la guerra con Irán. Un alto el fuego anunciado en abril de 2026 no ha puesto fin por completo a los ataques."
+countries = ["LB", "IL"]
+keywords = ["lebanon", "lebanese", "hezbollah", "hizbullah", "beirut", "south lebanon", "unifil", "litani", "nabatieh", "bekaa"]
+query = "Lebanon OR Hezbollah OR Beirut"
+sides = [
+  { id = "lb",   label = "Líbano",        color = "a", note = "Medios libaneses. Incluye Al Mayadeen (cercano a Hezbolá) y la agencia estatal NNA." },
+  { id = "il",   label = "Israel",        color = "b", note = "Medios israelíes." },
+  { id = "intl", label = "Internacional", color = "n", neutral = true, note = "Medios de terceros países y agencias." },
+]
+sources = [
+  { source = "lorient",        side = "lb" },
+  { source = "naharnet",       side = "lb" },
+  { source = "almayadeen",     side = "lb" },
+  { source = "nna_lb",         side = "lb" },
+  { source = "dailystar_lb",   side = "lb" },
+  { source = "timesofisrael",  side = "il" },
+  { source = "jpost",          side = "il" },
+  { source = "haaretz",        side = "il" },
+  { source = "ynet",           side = "il" },
+  { source = "israelhayom",    side = "il" },
+  { source = "i24news",        side = "il" },
+  { source = "bbc_world",      side = "intl" },
+  { source = "guardian_world", side = "intl" },
+  { source = "aljazeera",      side = "intl" },
+  { source = "dw_en",          side = "intl" },
+  { source = "france24_en",    side = "intl" },
+  { source = "npr_world",      side = "intl" },
+  { source = "skynews_world",  side = "intl" },
+  { source = "reuters",        side = "intl" },
+  { source = "apnews",         side = "intl" },
+  { source = "un_news",        side = "intl" },
+]
+
+# ─────────────────────────────── Irán – EE. UU. e Israel ───────────────────────────────
+[conflicts.iran-eeuu-israel]
+name = "Irán – EE. UU. e Israel"
+since = 2026
+region = "Oriente Medio"
+summary = "Guerra iniciada el 28 de febrero de 2026 con ataques conjuntos de EE. UU. e Israel contra Irán y represalias iraníes contra Israel y países del Golfo. Hubo un alto el fuego en abril y un memorando de entendimiento entre Washington y Teherán en junio, pero los intercambios de ataques y las negociaciones han continuado de forma intermitente."
+countries = ["IR", "IL", "US"]
+keywords = ["iran", "tehran", "irgc", "hormuz", "khamenei", "araghchi", "araqchi", "pezeshkian", "persian gulf", "islamabad memorandum", "quds force", "revolutionary guard"]
+require = ["war", "strike", "attack", "missile", "ceasefire", "truce", "negotiat", "talks", "sanction", "nuclear", "enrich", "aggression", "military", "drone", "israel", "u.s.", "united states", "trump", "zionist", "memorandum", "hormuz"]
+query = "Iran AND (war OR strikes OR ceasefire OR Hormuz)"
+sides = [
+  { id = "ir",   label = "Irán",          color = "a", note = "Medios iraníes (en su mayoría estatales) y medios iraníes en el exilio. Mira el tipo de cada medio." },
+  { id = "il",   label = "Israel",        color = "b", note = "Medios israelíes. Israel es parte del conflicto." },
+  { id = "us",   label = "EE. UU.",       color = "c", note = "Medios estadounidenses. EE. UU. es parte del conflicto." },
+  { id = "intl", label = "Otros medios",  color = "n", neutral = true, note = "Medios de terceros países y agencias." },
+]
+sources = [
+  { source = "tehrantimes",    side = "ir" },
+  { source = "presstv",        side = "ir" },
+  { source = "irna_en",        side = "ir" },
+  { source = "mehr_en",        side = "ir" },
+  { source = "tasnim_en",      side = "ir" },
+  { source = "iranintl",       side = "ir" },
+  { source = "iranwire",       side = "ir" },
+  { source = "timesofisrael",  side = "il" },
+  { source = "jpost",          side = "il" },
+  { source = "haaretz",        side = "il" },
+  { source = "ynet",           side = "il" },
+  { source = "israelhayom",    side = "il" },
+  { source = "nyt_world",      side = "us" },
+  { source = "npr_world",      side = "us" },
+  { source = "cnn_intl",       side = "us" },
+  { source = "fox_world",      side = "us" },
+  { source = "wapo_world",     side = "us" },
+  { source = "pbs",            side = "us" },
+  { source = "politico",       side = "us" },
+  { source = "bbc_world",      side = "intl" },
+  { source = "guardian_world", side = "intl" },
+  { source = "aljazeera",      side = "intl" },
+  { source = "dw_en",          side = "intl" },
+  { source = "france24_en",    side = "intl" },
+  { source = "skynews_world",  side = "intl" },
+  { source = "euronews_en",    side = "intl" },
+  { source = "dawn",           side = "intl" },
+  { source = "reuters",        side = "intl" },
+  { source = "apnews",         side = "intl" },
+]
+
+# ─────────────────────────────── Sudán ───────────────────────────────
+[conflicts.sudan]
+name = "Sudán"
+since = 2023
+region = "África"
+summary = "Guerra entre el ejército sudanés (SAF) y las Fuerzas de Apoyo Rápido (RSF) desde abril de 2023, con una de las mayores crisis humanitarias y de desplazamiento del mundo."
+countries = ["SD"]
+keywords = ["sudan", "khartoum", "darfur", "el fasher", "el-fasher", "rapid support forces", "kordofan", "omdurman", "burhan", "hemedti", "dagalo", "port sudan", "el obeid"]
+exclude = ["south sudan"]
+query = "Sudan AND (\"Rapid Support Forces\" OR Darfur OR Khartoum)"
+note = "No se incluyen medios vinculados a las Fuerzas de Apoyo Rápido (RSF) por no disponer de feeds públicos fiables. Añádelos en config/conflicts.toml si localizas alguno."
+sides = [
+  { id = "saf",   label = "Ejército y autoridades (SAF)", color = "a", note = "Agencia estatal sudanesa SUNA." },
+  { id = "civil", label = "Medios sudaneses independientes", color = "b", note = "Medios sudaneses independientes y de la diáspora." },
+  { id = "intl",  label = "Internacional", color = "n", neutral = true, note = "Medios de terceros países y agencias." },
+]
+sources = [
+  { source = "suna",           side = "saf" },
+  { source = "sudantribune",   side = "civil" },
+  { source = "dabanga",        side = "civil" },
+  { source = "sudanpost",      side = "civil" },
+  { source = "bbc_world",      side = "intl" },
+  { source = "guardian_world", side = "intl" },
+  { source = "aljazeera",      side = "intl" },
+  { source = "dw_en",          side = "intl" },
+  { source = "france24_en",    side = "intl" },
+  { source = "npr_world",      side = "intl" },
+  { source = "skynews_world",  side = "intl" },
+  { source = "reuters",        side = "intl" },
+  { source = "apnews",         side = "intl" },
+  { source = "un_news",        side = "intl" },
+]
+
+# ─────────────────────────────── Este de la RD del Congo ───────────────────────────────
+[conflicts.rdc-m23]
+name = "RD del Congo – M23"
+since = 2022
+region = "África"
+summary = "Conflicto en el este de la República Democrática del Congo entre el ejército congoleño y el grupo armado M23/AFC, al que la ONU y varios gobiernos acusan de recibir apoyo de Ruanda, algo que Ruanda niega."
+countries = ["CD", "RW"]
+keywords = ["m23", "goma", "bukavu", "kivu", "fardc", "uvira", "kinshasa", "tshisekedi", "eastern congo", "eastern drc", "est de la rdc", "afc/m23", "rdc", "drc", "congo"]
+exclude = ["brazzaville"]
+query = "M23 OR Goma OR Bukavu OR \"eastern Congo\""
+note = "No se incluyen medios del M23/AFC por no disponer de feeds públicos fiables."
+sides = [
+  { id = "cd",   label = "RD del Congo",  color = "a", note = "Medios congoleños (en su mayoría en francés)." },
+  { id = "rw",   label = "Ruanda",        color = "b", note = "Medios ruandeses." },
+  { id = "intl", label = "Internacional", color = "n", neutral = true, note = "Medios de terceros países y agencias." },
+]
+sources = [
+  { source = "actualitecd",    side = "cd" },
+  { source = "sevensurseven",  side = "cd" },
+  { source = "radiookapi",     side = "cd" },
+  { source = "congoplanet",    side = "cd" },
+  { source = "newtimes",       side = "rw" },
+  { source = "ktpress",        side = "rw" },
+  { source = "taarifa",        side = "rw" },
+  { source = "bbc_world",      side = "intl" },
+  { source = "guardian_world", side = "intl" },
+  { source = "aljazeera",      side = "intl" },
+  { source = "dw_en",          side = "intl" },
+  { source = "france24_en",    side = "intl" },
+  { source = "npr_world",      side = "intl" },
+  { source = "reuters",        side = "intl" },
+  { source = "apnews",         side = "intl" },
+  { source = "afp",            side = "intl" },
+  { source = "un_news",        side = "intl" },
+]
+
+# ─────────────────────────────── Myanmar ───────────────────────────────
+[conflicts.myanmar]
+name = "Myanmar"
+since = 2021
+region = "Asia-Pacífico"
+summary = "Conflicto armado desde el golpe militar de febrero de 2021 entre la junta militar (Tatmadaw) y una amplia resistencia que incluye fuerzas de defensa populares y organizaciones armadas étnicas."
+countries = ["MM"]
+keywords = ["myanmar", "burma", "tatmadaw", "junta", "min aung hlaing", "naypyidaw", "arakan army", "rakhine", "kachin", "karenni", "national unity government"]
+require = ["military", "junta", "conflict", "clash", "airstrike", "air strike", "resistance", "armed", "fighting", "ceasefire", "election", "offensive", "killed", "tatmadaw", "arakan", "people's defence", "national unity government", "war", "bomb"]
+query = "Myanmar AND (junta OR military OR resistance)"
+sides = [
+  { id = "jt",   label = "Junta militar", color = "a", note = "Medios estatales que difunden la posición de la junta." },
+  { id = "ind",  label = "Medios independientes", color = "b", note = "Medios independientes, en el exilio o cercanos a la resistencia." },
+  { id = "intl", label = "Internacional", color = "n", neutral = true, note = "Medios de terceros países y agencias." },
+]
+sources = [
+  { source = "gnlm",           side = "jt" },
+  { source = "irrawaddy",      side = "ind" },
+  { source = "mizzima",        side = "ind" },
+  { source = "myanmarnow",     side = "ind" },
+  { source = "dvb",            side = "ind" },
+  { source = "frontiermm",     side = "ind" },
+  { source = "bbc_world",      side = "intl" },
+  { source = "guardian_world", side = "intl" },
+  { source = "aljazeera",      side = "intl" },
+  { source = "dw_en",          side = "intl" },
+  { source = "france24_en",    side = "intl" },
+  { source = "npr_world",      side = "intl" },
+  { source = "scmp",           side = "intl" },
+  { source = "reuters",        side = "intl" },
+  { source = "apnews",         side = "intl" },
+  { source = "un_news",        side = "intl" },
+]
