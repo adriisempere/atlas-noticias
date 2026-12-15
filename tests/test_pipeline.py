@@ -243,6 +243,12 @@ class PipelineE2E(unittest.TestCase):
         self.assertEqual(idx["countries"][0]["sources_ok"], 2)
         self.assertEqual(idx["countries"][0]["conflicts"], ["cx"])
         self.assertEqual(out["world.json"]["articles"][0]["category"] in ("internacional", "economia", "general", "sociedad"), True)
+        # «Destacadas»: se genera en ejecuciones completas y cada noticia tiene su medio descrito
+        top = out["top.json"]
+        self.assertEqual(top["code"], "TOP")
+        self.assertTrue(top["articles"])
+        self.assertTrue(all(a["source"] in top["sources"] for a in top["articles"]))
+        self.assertEqual(idx["top"]["count"], len(top["articles"]))
 
     def test_2_conflict_sides_filters_and_cross(self):
         out = self.run_pipe()
@@ -286,6 +292,8 @@ class PipelineE2E(unittest.TestCase):
         out = self.run_pipe(only={"XX"})
         self.assertIn("countries/XX.json", out)
         self.assertNotIn("world.json", out)
+        self.assertNotIn("top.json", out)                                  # el ranking global solo tiene sentido con todos los países
+        self.assertIsNone(out["index.json"]["top"])
         out = self.run_pipe(only={"cx"})
         self.assertEqual(out["index.json"]["stats"]["countries"], 0)
         self.assertIn("conflicts/cx.json", out)
@@ -358,6 +366,10 @@ class DemoOnRealConfig(unittest.TestCase):
                 self.assertGreater(s["count"], 0, f"{c['id']}/{s['id']}")
         self.assertGreater(idx["stats"]["sources_ok"], 0.9 * idx["stats"]["sources"])
         self.assertTrue(idx["world_top"])
+        top = out["top.json"]
+        self.assertGreater(idx["top"]["events"], 5)
+        self.assertGreater(idx["top"]["countries"], 3)                     # el ranking mezcla países distintos
+        self.assertLessEqual(idx["top"]["events"], 120)
         summary = out["sources.json"]["summary"]
         self.assertIn("fallback", summary)                                 # los caídos usan Google News
         self.assertTrue(idx["site"]["demo"] in (False, True))
@@ -366,7 +378,7 @@ class DemoOnRealConfig(unittest.TestCase):
             self.assertLess(len(json.dumps(obj, ensure_ascii=False)), 600_000, rel)
         # ningún artículo sin los campos obligatorios
         for rel, obj in out.items():
-            if rel.startswith(("countries/", "conflicts/")) or rel == "world.json":
+            if rel.startswith(("countries/", "conflicts/")) or rel in ("world.json", "top.json"):
                 for a in obj["articles"]:
                     for k in ("id", "title", "url", "source", "published", "category", "score", "lang"):
                         self.assertIn(k, a, rel)

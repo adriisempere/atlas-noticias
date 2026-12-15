@@ -63,7 +63,7 @@ export function sortArticles(arts, mode = "relevance") {
 }
 
 /** Agrupa noticias del mismo suceso. El grupo aparece donde estaba su primer miembro. */
-export function groupClusters(arts) {
+export function groupClusters(arts, { preferLang = "" } = {}) {
   const byCluster = new Map();
   const out = [];
   for (const a of arts) {
@@ -75,6 +75,10 @@ export function groupClusters(arts) {
   for (const g of out) {
     g.members.sort((x, y) => y.score - x.score);
     g.lead = g.members[0];
+    if (preferLang && g.lead.lang !== preferLang) {            // si el suceso también lo cuenta un medio en tu idioma (y casi igual de arriba), encabeza ese
+      const own = g.members.find((m) => m.lang === preferLang);
+      if (own && own.score >= 0.6 * g.lead.score) g.lead = own;
+    }
     g.sources = new Set(g.members.map((m) => m.source)).size;
   }
   return out;

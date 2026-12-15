@@ -100,10 +100,11 @@ export const clearCache = () => cache.clear();
 export const loadIndex = (opts) => getJSON("data/index.json", opts);
 export const loadCountry = (code) => getJSON(`data/countries/${encodeURIComponent(code)}.json`);
 export const loadWorld = () => getJSON("data/world.json");
+export const loadTop = () => getJSON("data/top.json");
 export const loadConflict = (id) => getJSON(`data/conflicts/${encodeURIComponent(id)}.json`);
 export const loadSources = () => getJSON("data/sources.json");
 
-// ── Traducciones del servidor: data/tr/<idioma>/<ámbito>.json (ámbito = countries/ES, world, conflicts/<id>) ──
+// ── Traducciones del servidor: data/tr/<idioma>/<ámbito>.json (ámbito = countries/ES, world, top, conflicts/<id>) ──
 /** Anota las noticias de `data` con su traducción al idioma `lang`, si el índice dice que existe. Nunca falla. */
 export async function withTranslations(data, scope, lang, index) {
   if (!data?.articles) return data;

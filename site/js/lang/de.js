@@ -15,6 +15,7 @@ export default {
   "app.noscript": "Atlas braucht JavaScript, um die Nachrichten anzuzeigen.",
   "nav.main": "Hauptmenü",
   "nav.home": "Start",
+  "nav.top": "Top-Meldungen",
   "nav.world": "Welt",
   "nav.conflicts": "Konflikte",
   "nav.saved": "Gespeichert",
@@ -84,6 +85,7 @@ export default {
   "count.news": { one: "{n} Meldung", other: "{n} Meldungen" },
   "count.headlines": { one: "{n} Schlagzeile", other: "{n} Schlagzeilen" },
   "count.sources": { one: "{n} Medium", other: "{n} Medien" },
+  "count.countries": { one: "{n} Land", other: "{n} Länder" },
   "count.events": { one: "{n} Ereignis", other: "{n} Ereignisse" },
   "count.savedNews": { one: "{n} gespeicherte Meldung", other: "{n} gespeicherte Meldungen" },
 
@@ -242,6 +244,8 @@ export default {
 
   // ── Land und Welt ──
   "scope.world": "Internationale Medien und Agenturen",
+  "scope.top": "Die Themen, über die die meisten Medien in den meisten Ländern gleichzeitig berichten.",
+  "scope.topHow": "Sortiert wird danach, wie viele Medien und wie viele verschiedene Länder berichten, wie weit oben jedes Medium das Thema auf seiner Startseite platziert und wie aktuell es ist. Es gibt keine redaktionelle Bewertung. Dasselbe Thema in verschiedenen Sprachen wird nur zusammengeführt, wenn die Überschriften Namen oder Zahlen gemeinsam haben.",
   "scope.sourcesOk": "{ok} von {total} Medien mit Daten",
   "scope.updated": "aktualisiert {when}",
   "scope.related1": "Zugehöriger Konflikt: ",

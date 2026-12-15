@@ -19,6 +19,11 @@ max_per_source       = 30     # tope de noticias por medio en cada país/conflic
 max_articles_country = 140    # tope de noticias por país
 max_articles_world   = 180
 max_per_side         = 90     # tope de noticias por bando en un conflicto
+# «Destacadas»: los sucesos más importantes de todos los países a la vez
+top_per_country     = 15      # candidatas: las mejor situadas de cada país (y toda la portada mundial)
+top_min_countries   = 2       # un suceso «internacional» lo cuentan medios de al menos este número de países
+top_min_events      = 30      # si hay menos, se rellena con sucesos de un solo país
+top_max_events      = 120     # tope de sucesos en la pestaña
 
 [ranking]
 half_life_hours = 18          # una noticia pierde la mitad de su peso cada 18 h
@@ -48,6 +53,8 @@ targets             = ["es", "en", "fr", "de", "pt", "it"]   # idiomas de la int
 model_dir           = ".models/m2m100_418m_int8"
 per_scope           = 40            # titulares por país, conflicto y portada mundial (y por idioma), de mayor a menor relevancia
 summaries_per_scope = 20            # resúmenes por país/conflicto/mundo (los de mayor relevancia)
+per_scope_top       = 150           # en «Destacadas» (cada suceso trae varias versiones) se traducen más titulares...
+summaries_per_scope_top = 60        # ...y más resúmenes
 max_segment_chars   = 220           # los resúmenes se parten en trozos de este tamaño
 time_budget_seconds = 420           # tiempo máximo de traducción por actualización; lo que falte se hace en la siguiente
 beam_size           = 2             # 1 = más rápido, 4 = algo mejor y más lento

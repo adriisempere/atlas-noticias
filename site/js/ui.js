@@ -326,8 +326,9 @@ export function clusterRow(g, ctx) {
     }));
   const names = [...new Set(g.members.map((m) => (ctx.sources[m.source] || {}).name).filter(Boolean))];
   const preview = names.length > 3 ? t("ui.andMore", { names: names.slice(0, 2).join(", "), n: names.length - 2 }) : names.join(", ");
+  const nCountries = new Set(g.members.map((m) => (ctx.sources[m.source] || {}).country).filter(Boolean)).size;
   const btn = h("button", { class: "versions-toggle", type: "button", "aria-expanded": "false" },
-    h("strong", null, tn("count.sources", g.sources)), h("span", { class: "preview" }, preview), icon("chevron"));
+    h("strong", null, tn("count.sources", g.sources) + (nCountries > 1 ? ` · ${tn("count.countries", nCountries)}` : "")), h("span", { class: "preview" }, preview), icon("chevron"));
   let translated = false;
   btn.addEventListener("click", () => {
     const open = btn.getAttribute("aria-expanded") !== "true";

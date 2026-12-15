@@ -20,6 +20,7 @@ from urllib.parse import urlparse
 from . import __version__
 from .classify import classify
 from .cluster import cluster_articles, fold, relevance
+from .top import build_top
 from .config import Config, Conflict, domain_of
 from .feeds import (FeedError, article_id, canon_url, gnews_country_url, gnews_search_url,
                     http_get, parse_feed, truncate)
@@ -448,6 +449,9 @@ class Pipeline:
         all_ids: set[str] = set()
         idx_countries, shards_meta = [], {}
         country_cap = self._n("max_articles_country", 140)
+        top_pool: list[dict] = []                      # candidatas a «Destacadas»: lo mejor de cada país y de la portada mundial
+        pool_scope: dict[str, str] = {}                # id de noticia -> país en cuyo ámbito se vio (por si el medio no declara país)
+        top_each = self._n("top_per_country", 15)
 
         # países
         for c in self.countries:
@@ -470,6 +474,9 @@ class Pipeline:
                 "code": c.code, "name": c.name, "region": c.region, "generated": gen,
                 "sources": smeta, "articles": [self.public(a) for a in arts]}
             all_ids.update(a["id"] for a in arts)
+            for a in arts[:top_each]:
+                top_pool.append(a)
+                pool_scope.setdefault(a["id"], c.code)
             ok = sum(1 for sid in c.sources if src_status.get(sid) in ("ok", "stale", "fallback"))
             top = arts[0] if arts else None
             idx_countries.append({
@@ -495,11 +502,33 @@ class Pipeline:
             outputs["world.json"] = {"code": "WORLD", "name": self.cfg.world_name, "region": "", "generated": gen,
                                      "sources": smeta, "articles": [self.public(a) for a in arts]}
             all_ids.update(a["id"] for a in arts)
+            top_pool += arts
             world_info = {"count": len(arts), "sources": len(self.cfg.world_sources),
                           "sources_ok": sum(1 for s in self.cfg.world_sources if src_status.get(s) in ("ok", "stale", "fallback"))}
             lang_pref = [a for a in arts if a["lang"] in ("es", "en")]
             world_top = [dict(self.public(a), source_name=smeta[a["source"]]["name"], source_kind=smeta[a["source"]]["kind"])
                          for a in lang_pref[:10]]
+
+        # destacadas: los sucesos más importantes de todos los países juntos (solo en ejecuciones completas)
+        top_info = None
+        if not self.only and top_pool:
+            def country_of(a: dict) -> str:
+                sid = a["source"]
+                src = self.cfg.sources.get(sid)
+                return (src.country if src else self.dynamic.get(sid, {}).get("country")) or pool_scope.get(a["id"], "")
+            tarts, tstats = build_top(
+                top_pool, now=self.now, country_of=country_of,
+                threshold=float(self.rank.get("cluster_threshold", 0.30)), max_hours=float(self.rank.get("max_cluster_hours", 72)),
+                half_life=float(self.rank.get("half_life_hours", 18)), min_countries=self._n("top_min_countries", 2),
+                min_items=self._n("top_min_events", 30), max_events=self._n("top_max_events", 120))
+            if tarts:
+                counts = defaultdict(int)
+                for a in tarts:
+                    counts[a["source"]] += 1
+                smeta = {sid: self.source_meta(sid, src_status, n) for sid, n in counts.items()}
+                outputs["top.json"] = {"code": "TOP", "name": "Destacadas", "region": "", "generated": gen,
+                                       "sources": smeta, "articles": [self.public(a) for a in tarts]}
+                top_info = {"count": len(tarts), **tstats}
 
         # conflictos
         idx_conflicts = []
@@ -593,7 +622,7 @@ class Pipeline:
                       "sources_failed": summary.get("error", 0) + summary.get("empty", 0),
                       "articles": len(all_ids)},
             "regions": self.cfg.regions, "countries": idx_countries, "world": world_info,
-            "conflicts": idx_conflicts, "world_top": world_top}
+            "conflicts": idx_conflicts, "world_top": world_top, "top": top_info}
         self.log(f"✓ {len(all_ids)} noticias únicas en {time.time() - t0:.0f} s · "
                  f"medios: {dict(summary)}")
         return outputs

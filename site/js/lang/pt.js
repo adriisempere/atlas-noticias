@@ -15,6 +15,7 @@ export default {
   "app.noscript": "O Atlas precisa de JavaScript para mostrar as notícias.",
   "nav.main": "Principal",
   "nav.home": "Início",
+  "nav.top": "Destaques",
   "nav.world": "Mundo",
   "nav.conflicts": "Conflitos",
   "nav.saved": "Guardadas",
@@ -84,6 +85,7 @@ export default {
   "count.news": { one: "{n} notícia", other: "{n} notícias" },
   "count.headlines": { one: "{n} manchete", other: "{n} manchetes" },
   "count.sources": { one: "{n} meio", other: "{n} meios" },
+  "count.countries": { one: "{n} país", other: "{n} países" },
   "count.events": { one: "{n} acontecimento", other: "{n} acontecimentos" },
   "count.savedNews": { one: "{n} notícia guardada", other: "{n} notícias guardadas" },
 
@@ -242,6 +244,8 @@ export default {
 
   // ── País e mundo ──
   "scope.world": "Meios internacionais e agências",
+  "scope.top": "Os acontecimentos que mais meios, em mais países, cobrem ao mesmo tempo.",
+  "scope.topHow": "Ordenam-se por quantos meios e quantos países diferentes cobrem o acontecimento, pelo destaque que cada meio lhe dá na primeira página e pela sua atualidade. Não há critério editorial. Um mesmo acontecimento contado em idiomas diferentes só é agrupado se os títulos partilharem nomes ou números.",
   "scope.sourcesOk": "{ok} de {total} meios com dados",
   "scope.updated": "atualizado {when}",
   "scope.related1": "Conflito relacionado: ",

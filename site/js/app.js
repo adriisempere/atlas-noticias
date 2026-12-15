@@ -113,12 +113,29 @@ function showError(e) {
     h("button", { class: "btn", type: "button", onclick: () => { clearCache(); route(); } }, t("err.retry"))));
 }
 
+/** En pantallas estrechas el menú se desplaza: se centra la pestaña activa para que no quede fuera de la vista. */
+function centerActiveNav() {
+  const nav = document.querySelector(".nav");
+  const cur = nav?.querySelector('[aria-current="page"]');
+  if (cur && !cur.hidden && nav.scrollWidth > nav.clientWidth) {
+    const left = cur.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+    nav.scrollTo({ left: Math.max(0, left - (nav.clientWidth - cur.offsetWidth) / 2) });
+  }
+}
+
 function setActiveNav(seg) {
   const key = seg === "pais" ? "" : seg || "";
   for (const a of document.querySelectorAll("[data-nav]")) {
     const on = a.dataset.nav === key;
     if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
+  centerActiveNav();
+}
+
+/** La pestaña «Destacadas» solo se muestra si los datos publicados incluyen el ranking (top.json). */
+function showTopTab() {
+  const a = document.querySelector('[data-nav="destacadas"]');
+  if (a) { a.hidden = !index?.top; centerActiveNav(); }
 }
 
 async function route({ keepScroll = false } = {}) {
@@ -133,10 +150,11 @@ async function route({ keepScroll = false } = {}) {
   let view;
   try {
     index ||= await loadIndex();
-    renderBanners(); renderFooter();
+    renderBanners(); renderFooter(); showTopTab();
     switch (seg[0]) {
       case undefined: view = await homeView(index); break;
       case "pais": view = await scopeView(index, { code: (seg[1] || "").toUpperCase(), query }); break;
+      case "destacadas": view = await scopeView(index, { code: "TOP", query }); break;
       case "mundo": view = await scopeView(index, { code: "MUNDO", query }); break;
       case "conflictos": view = conflictsIndex(index); break;
       case "conflicto": view = await conflictView(index, { id: seg[1], query }); break;

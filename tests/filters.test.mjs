@@ -63,6 +63,20 @@ test("agrupa sucesos y cuenta medios distintos", () => {
   assert.equal(solo[0].sources, 1);              // al filtrar, el grupo se reduce a un medio
 });
 
+test("al agrupar, el titular principal puede preferir el idioma de la persona", () => {
+  const list = [
+    { id: "1", cluster: "k", score: 100, source: "a", lang: "en" },
+    { id: "2", cluster: "k", score: 70, source: "b", lang: "es" },
+    { id: "3", cluster: "j", score: 90, source: "c", lang: "en" },
+    { id: "4", cluster: "j", score: 20, source: "d", lang: "es" },
+  ];
+  const [k, j] = groupClusters(list, { preferLang: "es" });
+  assert.equal(k.lead.id, "2");                   // casi igual de arriba y en su idioma: encabeza ese
+  assert.equal(j.lead.id, "3");                   // el de su idioma está muy por debajo: se mantiene el principal
+  assert.equal(groupClusters(list)[0].lead.id, "1");
+  assert.deepEqual(k.members.map((m) => m.id), ["1", "2"]);
+});
+
 test("sucesos con versiones de dos bandos", () => {
   const sides = [{ id: "ua" }, { id: "ru" }, { id: "intl", neutral: true }];
   const list = [

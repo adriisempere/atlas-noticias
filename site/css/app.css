@@ -98,10 +98,11 @@ img { max-width: 100%; display: block; }
 .nav a:hover { color: var(--ink); }
 .nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--sea); }
 .badge { background: var(--sea-fill); color: var(--on-hot); font-size: 0.7rem; font-weight: 700; min-width: 1.35rem; text-align: center; padding: 0.05rem 0.35rem; border-radius: 99px; }
-@media (min-width: 900px) {
-  .top-in { grid-template-columns: auto 1fr minmax(15rem, 24rem) auto; grid-template-areas: "brand nav search actions"; padding-block: 0.45rem; }
-  .nav a { padding-block: 0.8rem 0.85rem; }
-  .nav { margin-inline: 0; }
+@media (min-width: 600px) { .nav a { padding-block: 0.8rem 0.85rem; } .nav { margin-inline: 0; } }
+/* Con seis pestañas la navegación solo cabe junto al buscador en pantallas anchas; antes va en su propia fila.
+   La navegación toma el ancho que necesita y el buscador se queda con el resto. */
+@media (min-width: 1200px) {
+  .top-in { grid-template-columns: auto max-content minmax(10rem, 1fr) auto; grid-template-areas: "brand nav search actions"; padding-block: 0.45rem; }
 }
 
 .icon-btn { background: none; border: 0; padding: 0.55rem; border-radius: 8px; color: var(--ink-2); display: inline-grid; place-items: center; }

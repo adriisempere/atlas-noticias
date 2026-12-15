@@ -10,6 +10,7 @@ Se despliega gratis en **GitHub Pages** y se actualiza sola cada ~30 minutos con
 
 - **Mapa de países** (casillas) coloreado por actividad de las últimas 24 h, buscador de país y filtro por región; en móvil, lista por regiones.
 - **Páginas de país y «Mundo»**: titulares ordenados por relevancia o por fecha, agrupados por suceso («6 medios lo cuentan», con las 6 versiones desplegables).
+- **«Destacadas»**: los sucesos más importantes de todos los países a la vez. Se parte de lo mejor de cada país y de la portada mundial, se agrupa por suceso entre países y se puntúa por cuántos medios y cuántos países distintos lo cuentan, lo arriba que lo ponen y lo reciente que es (sin criterio editorial). Cada suceso indica «12 medios · 7 países». Se genera en `scripts/atlas/top.py` y se ajusta en `[content]` de `settings.toml` (`top_*`). Limitación: el agrupamiento compara palabras, no significados; un mismo suceso contado en idiomas distintos solo se une si los titulares comparten nombres o cifras.
 - **Filtros**: texto (sin distinguir tildes), sección, medio, tipo de medio (privado, público, estatal, agencia, independiente), idioma, periodo (6 h – 7 días), solo con imagen, ocultar leídas. El estado de los filtros va en la URL: se puede compartir una vista filtrada.
 - **Conflictos** (Ucrania–Rusia, Gaza–Israel, Líbano–Israel, Irán–EE. UU.–Israel, Sudán, RDC–M23, Myanmar):
   barra de equilibrio entre bandos, columnas por bando, cronología, y la sección **«Mismo suceso, versiones distintas»** que alinea cómo lo cuenta cada lado.

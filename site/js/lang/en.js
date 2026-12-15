@@ -15,6 +15,7 @@ export default {
   "app.noscript": "Atlas needs JavaScript to show the news.",
   "nav.main": "Main",
   "nav.home": "Home",
+  "nav.top": "Top stories",
   "nav.world": "World",
   "nav.conflicts": "Conflicts",
   "nav.saved": "Saved",
@@ -84,6 +85,7 @@ export default {
   "count.news": { one: "{n} story", other: "{n} stories" },
   "count.headlines": { one: "{n} headline", other: "{n} headlines" },
   "count.sources": { one: "{n} outlet", other: "{n} outlets" },
+  "count.countries": { one: "{n} country", other: "{n} countries" },
   "count.events": { one: "{n} event", other: "{n} events" },
   "count.savedNews": { one: "{n} saved story", other: "{n} saved stories" },
 
@@ -242,6 +244,8 @@ export default {
 
   // ── Country and world ──
   "scope.world": "International outlets and agencies",
+  "scope.top": "The stories that the most outlets in the most countries are covering at once.",
+  "scope.topHow": "They are ranked by how many outlets and how many different countries cover the story, how high each outlet puts it on its front page, and how recent it is. There is no editorial judgement. A story told in different languages is only merged if the headlines share names or figures.",
   "scope.sourcesOk": "{ok} of {total} outlets with data",
   "scope.updated": "updated {when}",
   "scope.related1": "Related conflict: ",

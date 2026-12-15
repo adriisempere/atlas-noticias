@@ -16,6 +16,7 @@ export default {
   "app.noscript": "Atlas necesita JavaScript para mostrar las noticias.",
   "nav.main": "Principal",
   "nav.home": "Inicio",
+  "nav.top": "Destacadas",
   "nav.world": "Mundo",
   "nav.conflicts": "Conflictos",
   "nav.saved": "Guardados",
@@ -85,6 +86,7 @@ export default {
   "count.news": { one: "{n} noticia", other: "{n} noticias" },
   "count.headlines": { one: "{n} titular", other: "{n} titulares" },
   "count.sources": { one: "{n} medio", other: "{n} medios" },
+  "count.countries": { one: "{n} país", other: "{n} países" },
   "count.events": { one: "{n} suceso", other: "{n} sucesos" },
   "count.savedNews": { one: "{n} noticia guardada", other: "{n} noticias guardadas" },
 
@@ -243,6 +245,8 @@ export default {
 
   // ── País y mundo ──
   "scope.world": "Medios internacionales y agencias",
+  "scope.top": "Los sucesos que más medios de más países cuentan a la vez.",
+  "scope.topHow": "Se ordenan por cuántos medios y cuántos países distintos cuentan el suceso, por lo arriba que lo ponen en su portada y por lo reciente que es. No hay criterio editorial. Un mismo suceso contado en idiomas distintos solo se une si comparten nombres o cifras.",
   "scope.sourcesOk": "{ok} de {total} medios con datos",
   "scope.updated": "actualizado {when}",
   "scope.related1": "Conflicto relacionado: ",

@@ -15,6 +15,7 @@ export default {
   "app.noscript": "Atlas ha bisogno di JavaScript per mostrare le notizie.",
   "nav.main": "Principale",
   "nav.home": "Home",
+  "nav.top": "In evidenza",
   "nav.world": "Mondo",
   "nav.conflicts": "Conflitti",
   "nav.saved": "Salvate",
@@ -84,6 +85,7 @@ export default {
   "count.news": { one: "{n} notizia", other: "{n} notizie" },
   "count.headlines": { one: "{n} titolo", other: "{n} titoli" },
   "count.sources": { one: "{n} testata", other: "{n} testate" },
+  "count.countries": { one: "{n} paese", other: "{n} paesi" },
   "count.events": { one: "{n} evento", other: "{n} eventi" },
   "count.savedNews": { one: "{n} notizia salvata", other: "{n} notizie salvate" },
 
@@ -242,6 +244,8 @@ export default {
 
   // ── Paese e mondo ──
   "scope.world": "Testate internazionali e agenzie",
+  "scope.top": "Le notizie che più testate, in più paesi, raccontano nello stesso momento.",
+  "scope.topHow": "Sono ordinate in base a quante testate e quanti paesi diversi le raccontano, a quanto in alto ciascuna testata le mette in prima pagina e a quanto sono recenti. Non c’è alcun giudizio editoriale. Una stessa notizia raccontata in lingue diverse viene unita solo se i titoli condividono nomi o cifre.",
   "scope.sourcesOk": "{ok} testate su {total} con dati",
   "scope.updated": "aggiornato {when}",
   "scope.related1": "Conflitto correlato: ",

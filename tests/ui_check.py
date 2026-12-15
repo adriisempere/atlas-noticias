@@ -94,7 +94,7 @@ def main():
             check(w[0] <= w[1] + 1, f"{name}: desborde horizontal ({w[0]} > {w[1]})")
 
         routes = [
-            ("home", "/", ".hero"), ("espana", "/pais/ES", ".story"), ("mundo", "/mundo", ".story"),
+            ("home", "/", ".hero"), ("espana", "/pais/ES", ".story"), ("mundo", "/mundo", ".story"), ("destacadas", "/destacadas", ".story"),
             ("conflictos", "/conflictos", ".conflict-card"), ("ucrania", "/conflicto/ucrania-rusia", ".side-col"),
             ("sudan", "/conflicto/sudan", ".side-col"), ("fuentes", "/fuentes", ".src-row"), ("guardados", "/guardados", ".empty"),
         ]
@@ -420,20 +420,23 @@ def main():
         print("== idiomas")
         import re
         KEY_LEAK = re.compile(r"(?<![\w/.@-])(app|nav|foot|set|ban|err|time|count|cat|kind|kindHelp|win|lean|leanShort|grp|base|baseHelp|status|region|ui|pan|cross|tr|f|home|conf|map|scope|cx|cv|sv|sr|src|met|country|cf)\.[a-zA-Z][\w-]*(\.[\w-]+)*(?![\w.@-])")
-        EXPECT = {"es": ("Inicio", "Mundo"), "en": ("Home", "World"), "fr": ("Accueil", "Monde"), "de": ("Start", "Welt"), "pt": ("Início", "Mundo"), "it": ("Home", "Mondo")}
+        EXPECT = {"es": ("Inicio", "Mundo", "Destacadas"), "en": ("Home", "World", "Top stories"), "fr": ("Accueil", "Monde", "À la une"), "de": ("Start", "Welt", "Top-Meldungen"),
+                  "pt": ("Início", "Mundo", "Destaques"), "it": ("Home", "Mondo", "In evidenza")}
         for dev, (w, h_, mobile) in [("escritorio", (1280, 900, False)), ("móvil", (390, 844, True))]:
             page, errors = new_page(w, h_, "light", mobile)
             go(page, "/", ".hero")
-            for lang, (home_txt, world_txt) in EXPECT.items():
+            for lang, (home_txt, world_txt, top_txt) in EXPECT.items():
                 page.locator("#lang-sel").select_option(lang)
                 wait_lang(page, lang)
                 page.wait_for_timeout(250)
                 nav = page.locator(".nav").inner_text()
-                check(home_txt in nav and world_txt in nav, f"{lang} ({dev}): la navegación está traducida ({nav!r})")
+                check(home_txt in nav and world_txt in nav and top_txt in nav, f"{lang} ({dev}): la navegación está traducida ({nav!r})")
                 check(page.evaluate("JSON.parse(localStorage.getItem('atlas:settings')).lang") == lang, f"{lang}: el idioma se guarda")
+                if not mobile:
+                    check(page.evaluate("(() => { const n = document.querySelector('.nav'); return n.scrollWidth <= n.clientWidth + 1; })()"), f"{lang}: las seis pestañas caben en la cabecera de escritorio")
                 for name, hash_, sel in [("portada", "/", ".hero"), ("país", "/pais/ES", ".story"), ("conflicto", "/conflicto/iran-eeuu-israel", ".side-col"),
                                          ("conflictos", "/conflictos", ".conflict-card"), ("fuentes", "/fuentes", ".src-row"), ("guardados", "/guardados", ".empty"),
-                                         ("buscar", "/buscar", ".page")]:
+                                         ("destacadas", "/destacadas", ".story"), ("buscar", "/buscar", ".page")]:
                     go(page, hash_, sel)
                     txt = page.inner_text("body")
                     leak = KEY_LEAK.search(txt)
@@ -473,6 +476,48 @@ def main():
         page.keyboard.press("Escape")
         page.reload(); page.wait_for_selector(".hero")
         check(page.evaluate("document.documentElement.lang") == "it", "el idioma elegido persiste al recargar")
+        page.context.close()
+
+        # ── Destacadas: ranking de sucesos entre países ──
+        print("== destacadas")
+        for dev, (w, h_, mobile) in [("escritorio", (1280, 900, False)), ("móvil", (390, 844, True))]:
+            page, errors = new_page(w, h_, "light", mobile)
+            go(page, "/", ".hero")
+            check(page.locator('[data-nav="destacadas"]').is_visible(), f"destacadas ({dev}): la pestaña se ve en el menú")
+            page.locator('[data-nav="destacadas"]').click()
+            page.wait_for_selector(".story")
+            check(page.locator('[data-nav="destacadas"]').get_attribute("aria-current") == "page", f"destacadas ({dev}): la pestaña queda marcada")
+            check(page.inner_text("h1") == "Destacadas", f"destacadas ({dev}): título ({page.inner_text('h1')!r})")
+            meta = page.inner_text(".page-meta")
+            check("sucesos" in meta and "medios" in meta and "países" in meta, f"destacadas ({dev}): el resumen cuenta sucesos, medios y países ({meta!r})")
+            check("No hay criterio editorial" in page.inner_text(".page-head"), f"destacadas ({dev}): explica cómo se ordena")
+            tog = page.locator(".versions-toggle")
+            check(tog.count() > 3, f"destacadas ({dev}): hay sucesos con varias versiones")
+            check("países" in tog.first.inner_text(), f"destacadas ({dev}): el suceso indica en cuántos países se cuenta ({tog.first.inner_text()[:60]!r})")
+            tog.first.click()
+            check(page.locator(".versions").first.is_visible(), f"destacadas ({dev}): se despliegan las versiones")
+            before = page.locator(".story").count()
+            page.locator(".chips .chip").first.click()
+            page.wait_for_timeout(300)
+            check(page.locator(".story").count() != before or before > 0, f"destacadas ({dev}): los filtros funcionan")
+            overflow(page, f"destacadas ({dev})")
+            if not mobile:
+                page.screenshot(path=str(shots / "destacadas-d.png"))
+            check(not errors, f"destacadas ({dev}): errores de consola {errors[:3]}")
+            page.context.close()
+
+        # sin ranking en los datos publicados (versión antigua), la pestaña no aparece
+        page, errors = new_page()
+
+        def without_top(route):
+            resp = route.fetch()
+            d = resp.json()
+            d["top"] = None
+            route.fulfill(response=resp, json=d)
+
+        page.route("**/data/index.json", without_top)
+        go(page, "/", ".hero")
+        check(not page.locator('[data-nav="destacadas"]').is_visible(), "sin top.json la pestaña Destacadas no se muestra")
         page.context.close()
 
         # ── PWA: service worker + modo sin conexión (copia del sitio con __BUILD__ sustituido, como en el despliegue) ──

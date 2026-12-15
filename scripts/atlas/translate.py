@@ -260,10 +260,10 @@ def atomic_write_json(path: Path, obj) -> None:
 # ───────────────────────────── Selección de trabajo ─────────────────────────────
 
 def load_scopes(data_dir: Path) -> dict[str, list[dict]]:
-    """{ámbito: [noticias]} a partir de los JSON ya generados. Ámbitos: countries/ES, world, conflicts/<id>."""
+    """{ámbito: [noticias]} a partir de los JSON ya generados. Ámbitos: countries/ES, world, top, conflicts/<id>."""
     scopes: dict[str, list[dict]] = {}
     for rel in sorted(p.relative_to(data_dir).as_posix() for p in data_dir.rglob("*.json")):
-        if rel == "world.json" or rel.startswith(("countries/", "conflicts/")):
+        if rel in ("world.json", "top.json") or rel.startswith(("countries/", "conflicts/")):
             try:
                 obj = json.loads((data_dir / rel).read_text("utf-8"))
             except (OSError, ValueError):
@@ -289,8 +289,10 @@ def plan_jobs(scopes: dict[str, list[dict]], targets, cfg: dict) -> tuple[list[J
     titles: dict[tuple[str, str, str], Job] = {}
     sums: dict[tuple[str, str, str], Job] = {}
     skipped_lang: dict[str, int] = {}
-    for arts in scopes.values():
-        ranked = sorted((a for a in arts if a.get("title")), key=lambda a: -float(a.get("score") or 0))[:max(per_scope, per_scope_sum)]
+    for scope, arts in scopes.items():
+        # «Destacadas» agrupa varias versiones de cada suceso: se necesitan más noticias para cubrir los sucesos principales
+        n_t, n_s = (int(cfg.get("per_scope_top", 150)), int(cfg.get("summaries_per_scope_top", 60))) if scope == "top" else (per_scope, per_scope_sum)
+        ranked = sorted((a for a in arts if a.get("title")), key=lambda a: -float(a.get("score") or 0))[:max(n_t, n_s)]
         for i, a in enumerate(ranked):
             src = norm_lang(a.get("lang"))
             if not src:
@@ -302,7 +304,7 @@ def plan_jobs(scopes: dict[str, list[dict]], targets, cfg: dict) -> tuple[list[J
             for tgt in targets:
                 if tgt == src:
                     continue
-                if i < per_scope:
+                if i < n_t:
                     k = (a["title"].strip(), src, tgt)
                     old = titles.get(k)
                     if old is None:
@@ -310,7 +312,7 @@ def plan_jobs(scopes: dict[str, list[dict]], targets, cfg: dict) -> tuple[list[J
                     elif score > old.score:
                         old.score = score
                 s = (a.get("summary") or "").strip()
-                if s and i < per_scope_sum:
+                if s and i < n_s:
                     k = (s, src, tgt)
                     old = sums.get(k)
                     if old is None:

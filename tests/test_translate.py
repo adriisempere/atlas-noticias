@@ -164,6 +164,18 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(len([j for j in jobs if j.kind == "t"]), 5)
         self.assertEqual(len([j for j in jobs if j.kind == "s"]), 2)
 
+    def test_top_scope_is_planned_with_its_own_larger_limits(self):
+        arts = [article(i, score=500 - i) for i in range(200)]
+        jobs, _ = tr.plan_jobs({"top": arts}, ("es",), {"per_scope": 5, "summaries_per_scope": 2, "per_scope_top": 30, "summaries_per_scope_top": 10})
+        self.assertEqual(len([j for j in jobs if j.kind == "t"]), 30)
+        self.assertEqual(len([j for j in jobs if j.kind == "s"]), 10)
+
+    def test_top_json_is_a_scope(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        data = make_data(tmp, {"top": [article(1)], "world": [article(2)]})
+        self.assertEqual(set(tr.load_scopes(data)), {"top", "world"})
+
     def test_article_without_summary(self):
         jobs, _ = tr.plan_jobs({"world": [article(1, summary="")]}, ("es",), {})
         self.assertEqual([j.kind for j in jobs], ["t"])

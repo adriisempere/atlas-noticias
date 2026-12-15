@@ -15,6 +15,7 @@ export default {
   "app.noscript": "Atlas a besoin de JavaScript pour afficher l'actualité.",
   "nav.main": "Principal",
   "nav.home": "Accueil",
+  "nav.top": "À la une",
   "nav.world": "Monde",
   "nav.conflicts": "Conflits",
   "nav.saved": "Enregistrés",
@@ -84,6 +85,7 @@ export default {
   "count.news": { one: "{n} article", other: "{n} articles" },
   "count.headlines": { one: "{n} titre", other: "{n} titres" },
   "count.sources": { one: "{n} média", other: "{n} médias" },
+  "count.countries": { one: "{n} pays", other: "{n} pays" },
   "count.events": { one: "{n} événement", other: "{n} événements" },
   "count.savedNews": { one: "{n} article enregistré", other: "{n} articles enregistrés" },
 
@@ -242,6 +244,8 @@ export default {
 
   // ── Pays et monde ──
   "scope.world": "Médias internationaux et agences",
+  "scope.top": "Les sujets que le plus de médias, dans le plus de pays, traitent en même temps.",
+  "scope.topHow": "Ils sont classés selon le nombre de médias et de pays différents qui les couvrent, la place que chaque média leur donne en une et leur fraîcheur. Il n’y a aucun jugement éditorial. Un même sujet raconté dans des langues différentes n’est regroupé que si les titres partagent des noms ou des chiffres.",
   "scope.sourcesOk": "{ok} médias sur {total} avec des données",
   "scope.updated": "mis à jour {when}",
   "scope.related1": "Conflit lié : ",
