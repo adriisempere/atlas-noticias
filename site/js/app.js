@@ -2,7 +2,8 @@
 import { h, clear, icon, skeleton, emptyState, toast } from "./ui.js";
 import { loadIndex, clearCache, settings, saved, readStore, onChange, LoadError } from "./store.js";
 import { relTime } from "./filters.js";
-import { TARGETS, onDeviceSupported, clearTranslationCache } from "./translate.js";
+import { onDeviceSupported, clearTranslationCache } from "./translate.js";
+import { t, tn, LANGS, getLang, setLang, detectLang, applyStatic } from "./i18n.js";
 import { homeView } from "./views/home.js";
 import { scopeView } from "./views/scope.js";
 import { conflictsIndex, conflictView } from "./views/conflicts.js";
@@ -23,41 +24,54 @@ function applySettings() {
   const dark = s.theme === "dark" || (s.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0D1822" : "#E8EDF0");
   const btn = document.getElementById("theme-btn");
-  if (btn) { btn.replaceChildren(icon(dark ? "sun" : "moon")); btn.setAttribute("aria-label", dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro"); }
+  if (btn) { btn.replaceChildren(icon(dark ? "sun" : "moon")); btn.setAttribute("aria-label", t(dark ? "app.themeToLight" : "app.themeToDark")); }
 }
 
 function buildSettings() {
   const dlg = document.getElementById("settings");
   const s = settings.get();
-  const seg = (name, opts, cur) => h("div", { class: "segmented", role: "group", "aria-label": name },
+  const seg = (key, label, opts, cur) => h("div", { class: "segmented", role: "group", "aria-label": label },
     opts.map(([v, l]) => { const b = h("button", { type: "button", "aria-pressed": String(v === cur) }, l);
-      b.addEventListener("click", () => { settings.set({ [name === "Tema" ? "theme" : "density"]: v }); buildSettings(); }); return b; }));
+      b.addEventListener("click", () => { settings.set({ [key]: v }); buildSettings(); }); return b; }));
   const check = (key, label) => h("label", { class: "check" },
     h("input", { type: "checkbox", checked: s[key], onchange: (e) => settings.set({ [key]: e.target.checked }) }), h("span", null, label));
+  dlg.setAttribute("aria-label", t("set.title"));
   dlg.replaceChildren(
-    h("div", { class: "dlg-head" }, h("h2", null, "Ajustes"), h("button", { class: "icon-btn", type: "button", "aria-label": "Cerrar", onclick: () => dlg.close() }, icon("close"))),
+    h("div", { class: "dlg-head" }, h("h2", null, t("set.title")), h("button", { class: "icon-btn", type: "button", "aria-label": t("set.close"), onclick: () => dlg.close() }, icon("close"))),
     h("div", { class: "dlg-body" },
-      h("div", { class: "field" }, h("span", { class: "lbl" }, "Tema"), seg("Tema", [["auto", "Sistema"], ["light", "Claro"], ["dark", "Oscuro"]], s.theme)),
-      h("div", { class: "field" }, h("span", { class: "lbl" }, "Densidad"), seg("Densidad", [["comfortable", "Cómoda"], ["compact", "Compacta"]], s.density)),
-      check("images", "Mostrar imágenes de las noticias"),
-      check("summaries", "Mostrar resúmenes"),
-      check("hideRead", "Ocultar noticias ya leídas"),
-      check("leanBadges", "Mostrar la orientación editorial de cada medio"),
-      h("h3", { class: "dlg-sub" }, "Traducción"),
-      h("div", { class: "field" }, h("label", { class: "lbl", for: "tr-to" }, "Traducir los titulares a"),
-        h("select", { id: "tr-to", class: "select", onchange: (e) => settings.set({ translateTo: e.target.value }) },
-          TARGETS.map(([v, l]) => h("option", { value: v, selected: v === s.translateTo }, l)))),
-      check("translate", "Traducir los titulares automáticamente al verlos"),
-      check("onlineTranslate", "Permitir traducción en línea (MyMemory)"),
-      h("p", { class: "muted small" }, onDeviceSupported()
-        ? "Tu navegador puede traducir en el propio dispositivo: no se envía nada a ningún servidor. Se descarga un modelo de idioma la primera vez."
-        : "Este navegador no incluye traducción en el dispositivo (solo Chrome y Edge de escritorio). Puedes activar la traducción en línea o abrir cada noticia con Google Traductor."),
-      h("p", { class: "muted small" }, "La traducción en línea envía el titular que traduces a MyMemory, un servicio de terceros con un límite gratuito diario. Está desactivada por defecto."),
-      h("div", { class: "field" }, h("button", { class: "btn", type: "button", onclick: () => { clearTranslationCache(); toast("Traducciones guardadas borradas"); } }, "Borrar traducciones guardadas")),
+      h("div", { class: "field" }, h("label", { class: "lbl", for: "set-lang" }, t("set.language")), languageSelect("set-lang")),
+      h("div", { class: "field" }, h("span", { class: "lbl" }, t("set.theme")), seg("theme", t("set.theme"), [["auto", t("set.themeAuto")], ["light", t("set.themeLight")], ["dark", t("set.themeDark")]], s.theme)),
+      h("div", { class: "field" }, h("span", { class: "lbl" }, t("set.density")), seg("density", t("set.density"), [["comfortable", t("set.densityComfortable")], ["compact", t("set.densityCompact")]], s.density)),
+      check("images", t("set.images")),
+      check("summaries", t("set.summaries")),
+      check("hideRead", t("set.hideRead")),
+      check("leanBadges", t("set.leanBadges")),
+      h("h3", { class: "dlg-sub" }, t("set.translation")),
+      check("translate", t("set.translate")),
+      h("p", { class: "muted small" }, t("set.translateHelp")),
+      check("onlineTranslate", t("set.online")),
+      h("p", { class: "muted small" }, onDeviceSupported() ? t("set.deviceYes") : t("set.deviceNo")),
+      h("p", { class: "muted small" }, t("set.onlineNote")),
+      h("div", { class: "field" }, h("button", { class: "btn", type: "button", onclick: () => { clearTranslationCache(); toast(t("set.clearTrDone")); } }, t("set.clearTr"))),
       h("div", { class: "field" },
-        h("button", { class: "btn", type: "button", onclick: () => { readStore.clear(); toast("Historial de leídas borrado"); } }, "Borrar historial de leídas")),
-      installEvent && h("div", { class: "field" }, h("button", { class: "btn primary", type: "button", onclick: async () => { installEvent.prompt(); await installEvent.userChoice; installEvent = null; buildSettings(); } }, "Instalar Atlas como app")),
-      h("p", { class: "muted small" }, "Tus ajustes, guardados y leídas se almacenan solo en este navegador. Atlas no usa cuentas ni cookies de seguimiento.")));
+        h("button", { class: "btn", type: "button", onclick: () => { readStore.clear(); toast(t("set.clearReadDone")); } }, t("set.clearRead"))),
+      installEvent && h("div", { class: "field" }, h("button", { class: "btn primary", type: "button", onclick: async () => { installEvent.prompt(); await installEvent.userChoice; installEvent = null; buildSettings(); } }, t("set.install"))),
+      h("p", { class: "muted small" }, t("set.privacy"))));
+}
+
+/** Selector de idioma (cabecera y ajustes): cambia el idioma de toda la aplicación y lo recuerda. */
+function languageSelect(id) {
+  const cur = getLang();
+  return h("select", { id, class: "select lang-select", "aria-label": t("app.language"), onchange: (e) => settings.set({ lang: e.target.value }) },
+    LANGS.map(([v, l]) => h("option", { value: v, lang: v, selected: v === cur }, l)));
+}
+
+function renderHeader() {
+  applyStatic();
+  const holder = document.getElementById("lang-slot");
+  if (holder) holder.replaceChildren(languageSelect("lang-sel"));
+  applySettings();
+  syncBadge();
 }
 
 // ───────── Avisos ─────────
@@ -65,23 +79,23 @@ function renderBanners() {
   const box = document.getElementById("banners");
   clear(box);
   const items = [];
-  if (!navigator.onLine) items.push(["warn", "Sin conexión: se muestran los últimos datos descargados."]);
-  if (index?.site?.demo) items.push(["demo", "Datos de ejemplo: titulares inventados y enlaces que no llevan a noticias reales."]);
+  if (!navigator.onLine) items.push(["warn", t("ban.offline")]);
+  if (index?.site?.demo) items.push(["demo", t("ban.demo")]);
   if (index) {
     const hours = (Date.now() - Date.parse(index.generated)) / 3600e3;
-    if (hours > 8 && !index.site?.demo) items.push(["warn", `Los datos tienen ${Math.round(hours)} horas. La actualización automática puede haber fallado: revisa la pestaña Actions del repositorio.`]);
+    if (hours > 8 && !index.site?.demo) items.push(["warn", t("ban.stale", { n: Math.round(hours) })]);
   }
   for (const [kind, msg] of items) box.append(h("div", { class: `banner ${kind}`, role: "status" }, h("div", { class: "wrap" }, icon("alert"), h("span", null, msg))));
   if (window.__newData) {
-    box.append(h("div", { class: "banner info", role: "status" }, h("div", { class: "wrap" }, h("span", null, "Hay noticias nuevas."),
-      h("button", { class: "btn small", type: "button", onclick: async () => { window.__newData = false; clearCache(); index = null; await route({ keepScroll: true }); } }, "Actualizar"))));
+    box.append(h("div", { class: "banner info", role: "status" }, h("div", { class: "wrap" }, h("span", null, t("ban.new")),
+      h("button", { class: "btn small", type: "button", onclick: async () => { window.__newData = false; clearCache(); index = null; await route({ keepScroll: true }); } }, t("ban.refresh")))));
   }
 }
 
 function renderFooter() {
   const f = document.getElementById("foot-meta");
   if (!f) return;
-  f.textContent = index ? `Datos de ${index.stats.sources} medios, actualizados ${relTime(index.generated)}.` : "";
+  f.textContent = index ? t("foot.meta", { sources: tn("count.sources", index.stats.sources), when: relTime(index.generated) }) : "";
 }
 
 // ───────── Rutas ─────────
@@ -90,15 +104,13 @@ function showError(e) {
   const noData = isLoad && e.status === 404 && e.message.includes("index.json");
   const notFound = isLoad && e.status === 404 && !noData;
   if (notFound) {
-    setTitle("No encontrada");
-    return h("div", { class: "page" }, emptyState("No hemos encontrado esa página", "El país o el conflicto que buscas no existe en los datos actuales.", h("a", { class: "btn", href: "#/" }, "Ir a la portada")));
+    setTitle(t("err.notFoundTitle"));
+    return h("div", { class: "page" }, emptyState(t("err.notFoundH"), t("err.notFoundP"), h("a", { class: "btn", href: "#/" }, t("err.home"))));
   }
-  const body = noData
-    ? "Aún no se ha generado ningún dato. Si acabas de desplegar Atlas, lanza el flujo «Actualizar noticias» en la pestaña Actions de GitHub. En local, ejecuta python scripts/fetch_news.py --demo para ver datos de ejemplo."
-    : (e instanceof LoadError ? e.message : "Ha ocurrido un error inesperado al mostrar esta página.");
-  setTitle("Error");
-  return h("div", { class: "page" }, emptyState(noData ? "Todavía no hay datos" : "No se pudo cargar la página", body,
-    h("button", { class: "btn", type: "button", onclick: () => { clearCache(); route(); } }, "Reintentar")));
+  const body = noData ? t("err.noData") : (e instanceof LoadError ? e.message : t("err.unexpected"));
+  setTitle(t("err.title"));
+  return h("div", { class: "page" }, emptyState(noData ? t("err.noDataH") : t("err.loadH"), body,
+    h("button", { class: "btn", type: "button", onclick: () => { clearCache(); route(); } }, t("err.retry"))));
 }
 
 function setActiveNav(seg) {
@@ -123,7 +135,7 @@ async function route({ keepScroll = false } = {}) {
     index ||= await loadIndex();
     renderBanners(); renderFooter();
     switch (seg[0]) {
-      case undefined: view = homeView(index); break;
+      case undefined: view = await homeView(index); break;
       case "pais": view = await scopeView(index, { code: (seg[1] || "").toUpperCase(), query }); break;
       case "mundo": view = await scopeView(index, { code: "MUNDO", query }); break;
       case "conflictos": view = conflictsIndex(index); break;
@@ -131,7 +143,7 @@ async function route({ keepScroll = false } = {}) {
       case "guardados": view = savedView(); break;
       case "fuentes": view = await sourcesView(index); break;
       case "buscar": view = await searchView(index, { query }); break;
-      default: setTitle("No encontrada"); view = h("div", { class: "page" }, emptyState("Página no encontrada", "La dirección no existe.", h("a", { class: "btn", href: "#/" }, "Ir a la portada")));
+      default: setTitle(t("err.notFoundTitle")); view = h("div", { class: "page" }, emptyState(t("err.pageMissing"), t("err.addressMissing"), h("a", { class: "btn", href: "#/" }, t("err.home"))));
     }
   } catch (e) {
     view = showError(e);
@@ -144,8 +156,13 @@ async function route({ keepScroll = false } = {}) {
 }
 
 // ───────── Arranque ─────────
-function init() {
-  applySettings();
+const badge = document.getElementById("saved-n");
+const syncBadge = () => { if (!badge) return; const n = saved.count(); badge.hidden = n === 0; badge.textContent = String(n); };
+
+async function init() {
+  // El idioma se resuelve antes de pintar nada: el elegido, si no el del navegador, si no inglés.
+  await setLang(detectLang(settings.get().lang));
+  renderHeader();
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applySettings);
 
   document.getElementById("theme-btn")?.addEventListener("click", () => {
@@ -163,18 +180,23 @@ function init() {
   gform?.querySelector(".search-wrap")?.prepend(icon("search"));
   gform?.addEventListener("submit", (e) => { e.preventDefault(); const q = gq.value.trim(); location.hash = q ? `#/buscar?q=${encodeURIComponent(q)}` : "#/buscar"; gq.blur(); });
 
-  const badge = document.getElementById("saved-n");
-  const syncBadge = () => { const n = saved.count(); badge.hidden = n === 0; badge.textContent = String(n); };
-  syncBadge();
   let prev = settings.get();
   onChange((what) => {
     if (what === "saved") syncBadge();
     if (what === "settings") {
       applySettings();
       const cur = settings.get();
-      const changed = ["images", "summaries", "hideRead", "density", "leanBadges", "translate", "translateTo", "onlineTranslate"].some((k) => cur[k] !== prev[k]);
+      const langChanged = cur.lang !== prev.lang;
+      const changed = ["images", "summaries", "hideRead", "density", "leanBadges", "translate", "onlineTranslate"].some((k) => cur[k] !== prev[k]);
       prev = cur;
-      if (changed) route({ keepScroll: true });
+      if (langChanged) {
+        // cambia toda la interfaz; si hay un diálogo de ajustes abierto, se reconstruye en el idioma nuevo
+        setLang(detectLang(cur.lang)).then(() => {
+          renderHeader(); renderBanners(); renderFooter();
+          if (dlg?.open) buildSettings();
+          route({ keepScroll: true });
+        });
+      } else if (changed) route({ keepScroll: true });
     }
   });
 
@@ -183,8 +205,8 @@ function init() {
   window.addEventListener("offline", renderBanners);
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; });
   document.addEventListener("keydown", (e) => {
-    const t = e.target;
-    const typing = t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
+    const el = e.target;
+    const typing = el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
     if (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey) { e.preventDefault(); gq.focus(); gq.select(); }
     if (e.key === "Escape") for (const d of document.querySelectorAll("details.dd[open]")) d.open = false;
   });

@@ -1,9 +1,10 @@
 // Utilidades compartidas por las vistas.
 import { h, icon } from "../ui.js";
 import { serializeFilters, relTime } from "../filters.js";
+import { t } from "../i18n.js";
 
 export const TITLE = "Atlas";
-export const setTitle = (t) => { document.title = t ? `${t} · ${TITLE}` : `${TITLE}: noticias de cada país y las dos versiones de cada conflicto`; };
+export const setTitle = (title) => { document.title = title ? `${title} · ${TITLE}` : t("app.title"); };
 
 /** Actualiza la parte de consulta de la URL sin recargar ni añadir al historial. */
 export function replaceQuery(state, extra = {}) {

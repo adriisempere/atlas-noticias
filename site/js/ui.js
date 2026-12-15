@@ -1,12 +1,13 @@
 // Componentes de interfaz sin dependencias. NUNCA se usa innerHTML con datos: todo va por textContent.
 
 import {
-  CATEGORIES, CATEGORY_LABEL, KINDS, KIND_HELP, WINDOWS, LANG_NAMES, relTime, absTime, plural, hostOf,
+  categoryLabel, kindLabel, kindHelp, WINDOWS, windowLabel, langName, relTime, absTime, hostOf,
   activeFilterCount, serializeFilters, crossLeanClusters, leanBalance,
 } from "./filters.js";
-import { LEANS, LEAN_IDS, LEAN_LABEL, NONE, BASES, GROUPS } from "./lean.js";
-import { translate, needsTranslation, googleLink, errorMessage, VIA_LABEL } from "./translate.js";
+import { LEANS, LEAN_IDS, NONE, BASES, GROUPS, leanLabel, leanShort, baseLabel, groupLabel } from "./lean.js";
+import { translate, needsTranslation, googleLink, errorMessage, viaLabel } from "./translate.js";
 import { saved, readStore, settings } from "./store.js";
+import { t, tn, getLang, fmtNumber } from "./i18n.js";
 
 // ───────── DOM ─────────
 const BOOL = new Set(["hidden", "disabled", "open", "required", "checked", "selected", "readonly"]);
@@ -86,13 +87,13 @@ export async function copyText(text) {
 export const sideClass = (color) => `side-${color || "n"}`;
 
 export const kindBadge = (kind) =>
-  h("span", { class: `kind kind-${kind || "unknown"}`, title: KIND_HELP[kind] || KIND_HELP.unknown }, KINDS[kind] || KINDS.unknown);
+  h("span", { class: `kind kind-${kind || "unknown"}`, title: kindHelp(kind) }, kindLabel(kind));
 
 export const sideMark = (color) => h("span", { class: `mark ${sideClass(color)}`, "aria-hidden": "true" });
 
 export function balanceBar(sides) {
   const total = sides.reduce((n, s) => n + s.count, 0) || 1;
-  const label = sides.map((s) => `${s.label}: ${plural(s.count, "noticia", "noticias")}`).join(". ");
+  const label = sides.map((s) => `${s.label}: ${tn("count.news", s.count)}`).join(". ");
   const bar = h("div", { class: "balance", role: "img", "aria-label": label },
     sides.map((s) => {
       const seg = h("span", { class: `seg ${sideClass(s.color)}${s.neutral ? " neutral" : ""}` });
@@ -113,12 +114,12 @@ export function leanBadge(src) {
   const pos = LEANS.findIndex((l) => l.id === src.lean);
   if (pos < 0) return null;
   const l = LEANS[pos];
-  const base = BASES[src.lean_basis];
-  const title = `Orientación editorial: ${l.label.toLowerCase()}${base ? `. Base: ${base.label.toLowerCase()}` : ""}. Es orientativa y discutible (ver «Fuentes y método»).`;
+  const hasBase = src.lean_basis in BASES;
+  const title = t(hasBase ? "ui.leanTitleBase" : "ui.leanTitle", { lean: leanLabel(l.id), base: hasBase ? baseLabel(src.lean_basis) : "" });
   return h("span", { class: `lean lean-${l.id}`, title },
     h("span", { class: "pos", "aria-hidden": "true" }, LEANS.map((_, i) => h("i", { class: i === pos ? "on" : "" }))),
-    h("span", { class: "lbl", "aria-hidden": "true" }, l.short),
-    h("span", { class: "sr-only" }, `Orientación: ${l.label}`));
+    h("span", { class: "lbl", "aria-hidden": "true" }, leanShort(l.id)),
+    h("span", { class: "sr-only" }, t("ui.leanSr", { lean: leanLabel(l.id) })));
 }
 
 /** Barra con el reparto de titulares por orientación. Devuelve null si no hay al menos dos orientaciones distintas. */
@@ -126,14 +127,14 @@ export function leanPanorama(arts, sources) {
   const b = leanBalance(arts, sources);
   const present = [...LEAN_IDS, NONE].filter((id) => b.counts[id]);
   if (present.filter((id) => id !== NONE).length < 2) return null;
-  const label = present.map((id) => `${LEAN_LABEL[id]}: ${plural(b.counts[id], "titular", "titulares")}`).join(". ");
+  const label = present.map((id) => `${leanLabel(id)}: ${tn("count.headlines", b.counts[id])}`).join(". ");
   const bar = h("div", { class: "balance lean-bar", role: "img", "aria-label": label },
     present.map((id) => { const seg = h("span", { class: `seg lean-${id}` }); seg.style.flexGrow = String(Math.max(b.counts[id], b.total * 0.02)); return seg; }));
   const legend = h("ul", { class: "side-legend" },
-    present.map((id) => h("li", null, h("span", { class: `swatch lean-${id}`, "aria-hidden": "true" }), h("span", { class: "lbl" }, LEAN_LABEL[id]), h("span", { class: "n" }, String(b.counts[id])))));
+    present.map((id) => h("li", null, h("span", { class: `swatch lean-${id}`, "aria-hidden": "true" }), h("span", { class: "lbl" }, leanLabel(id)), h("span", { class: "n" }, String(b.counts[id])))));
   return h("section", { class: "panorama", "aria-labelledby": "pan-h" },
-    h("h2", { id: "pan-h" }, "Panorama editorial"),
-    h("p", { class: "muted" }, `Reparto de los ${b.total.toLocaleString("es")} titulares según la orientación de su medio. Refleja los medios que Atlas sigue, no el peso real de cada postura en el país.`),
+    h("h2", { id: "pan-h" }, t("pan.title")),
+    h("p", { class: "muted" }, t("pan.text", { n: fmtNumber(b.total) })),
     bar, legend);
 }
 
@@ -149,7 +150,7 @@ export function leanCrossSection(arts, sources) {
     for (const c of list.slice(n, n + PAGE)) {
       const groups = GROUPS.filter((g) => c.byGroup[g.id].length);
       const cols = groups.map((g) => h("div", { class: `cross-col grp-${g.id}` },
-        h("h3", null, h("span", { class: `swatch grp-${g.id}`, "aria-hidden": "true" }), g.label),
+        h("h3", null, h("span", { class: `swatch grp-${g.id}`, "aria-hidden": "true" }), groupLabel(g.id)),
         c.byGroup[g.id].slice(0, 2).map((a) => {
           const src = sources[a.source] || {};
           return h("p", { class: "cross-story" },
@@ -163,13 +164,13 @@ export function leanCrossSection(arts, sources) {
     }
     n += PAGE;
     more.hidden = n >= list.length;
-    more.textContent = `Ver más sucesos (${Math.max(0, list.length - n)})`;
+    more.textContent = t("ui.moreEvents", { n: Math.max(0, list.length - n) });
   };
   more.addEventListener("click", draw);
   draw();
   return h("details", { class: "cross lean-cross" },
-    h("summary", null, h("h2", null, "Mismo suceso, distintas orientaciones"), h("span", { class: "pill" }, String(list.length)), icon("chevron")),
-    h("p", { class: "muted" }, "Sucesos que cubren a la vez medios de izquierda y de derecha. Compara qué destaca cada uno en el titular."),
+    h("summary", null, h("h2", null, t("cross.leanTitle")), h("span", { class: "pill" }, String(list.length)), icon("chevron")),
+    h("p", { class: "muted" }, t("cross.leanText")),
     box, more);
 }
 
@@ -177,15 +178,16 @@ export function leanCrossSection(arts, sources) {
 function snapshot(a, src) {
   return { id: a.id, title: a.title, url: a.url, source: a.source, sname: src.name || hostOf(a.url), skind: src.kind || "unknown",
     slean: src.lean || "", slean_basis: src.lean_basis || "",
-    published: a.published, category: a.category, lang: a.lang, image: a.image || "", summary: a.summary || "" };
+    published: a.published, category: a.category, lang: a.lang, image: a.image || "", summary: a.summary || "",
+    ...(a.trTitle ? { trTitle: a.trTitle, trSummary: a.trSummary || "", trLang: a.trLang } : {}) };
 }
 
 function saveButton(a, src) {
-  const btn = h("button", { class: "icon-btn save", type: "button", "aria-pressed": String(saved.has(a.id)), "aria-label": "Guardar noticia", title: "Guardar" }, icon("bookmark"));
+  const btn = h("button", { class: "icon-btn save", type: "button", "aria-pressed": String(saved.has(a.id)), "aria-label": t("ui.saveAria"), title: t("ui.saveTitle") }, icon("bookmark"));
   btn.addEventListener("click", () => {
     const on = saved.toggle(snapshot(a, src));
     btn.setAttribute("aria-pressed", String(on));
-    toast(on ? "Noticia guardada" : "Noticia quitada de guardados");
+    toast(on ? t("ui.saved") : t("ui.unsaved"));
   });
   return btn;
 }
@@ -197,14 +199,16 @@ function meta(a, src, ctx) {
     h("span", { class: "src" }, src.name || hostOf(a.url)),
     h("span", null, kindBadge(src.kind)),
     leanBadge(src),
-    h("time", { datetime: a.published, title: absTime(a.published) }, a.nodate ? "hoy" : relTime(a.published)),
-    ctx.showCategory !== false && h("span", { class: "cat" }, CATEGORY_LABEL[a.category] || "General"),
-    a.via === "gnews" && h("span", { class: "via", title: "El enlace pasa por Google News, que redirige a la web del medio" }, "vía Google News"),
+    h("time", { datetime: a.published, title: absTime(a.published) }, a.nodate ? t("time.today") : relTime(a.published)),
+    ctx.showCategory !== false && h("span", { class: "cat" }, categoryLabel(a.category, t("cat.general"))),
+    a.via === "gnews" && h("span", { class: "via", title: t("ui.viaTitle") }, t("ui.via")),
   ];
   return h("p", { class: "story-meta" }, bits);
 }
 
-// ── Traducción de titulares (la lógica está en translate.js) ──
+// ── Traducción de titulares y resúmenes ──
+// Orden de preferencia: 1) traducción que ya viene en los datos (a.trTitle/a.trSummary, ver store.js),
+// 2) traducción al vuelo en el dispositivo o en línea (translate.js, solo el titular). El original se ve siempre.
 let io = null;
 function whenVisible(el, fn) {
   if (typeof IntersectionObserver === "undefined") { fn(); return; }
@@ -214,40 +218,36 @@ function whenVisible(el, fn) {
   el._whenVisible = fn;
   io.observe(el);
 }
-let warnedAuto = false;
-function warnOnce(code) {
-  if (warnedAuto || code === "gesture" || code === "same") return;
-  warnedAuto = true;
-  toast(errorMessage(code));
-}
+
+const hasServerTr = (a, lang) => !!(a.trTitle && a.trLang === lang);
 
 /** Traduce un enlace suelto (secciones de comparación) cuando el ajuste «traducir» está activo. Devuelve el mismo enlace. */
 export function autoTranslateLink(link, a) {
   const s = settings.get();
+  const lang = getLang();
   if (a.lang) link.setAttribute("lang", a.lang);
-  if (!s.translate || !needsTranslation(a, s.translateTo)) return link;
-  whenVisible(link, async () => {
-    const r = await translate(a.title, a.lang, s.translateTo);
-    if (r.text) { link.textContent = r.text; link.setAttribute("lang", s.translateTo); link.title = `Original: ${a.title}`; }
-    else warnOnce(r.error);
-  });
+  if (!s.translate || !needsTranslation(a, lang)) return link;
+  const apply = (text) => { link.textContent = text; link.setAttribute("lang", lang); link.title = t("tr.originalTitle", { text: a.title }); };
+  if (hasServerTr(a, lang)) { apply(a.trTitle); return link; }
+  whenVisible(link, async () => { const r = await translate(a.title, a.lang, lang); if (r.text) apply(r.text); });
   return link;
 }
 
-function attachTranslation(row, titleEl, link, a, ctx, tgt) {
+function attachTranslation(row, titleEl, link, sumEl, a, tgt) {
   const original = a.title;
-  const btn = h("button", { class: "tr-link", type: "button", "aria-pressed": "false" }, icon("translate"), h("span", null, "Traducir"));
+  const btn = h("button", { class: "tr-link", type: "button", "aria-pressed": "false" }, icon("translate"), h("span", null, t("tr.button")));
   row.querySelector(".story-meta")?.append(btn);
   let origEl = null, helpEl = null;
   const setBtn = (on) => {
     btn.setAttribute("aria-pressed", String(on));
-    btn.lastChild.textContent = on ? "Ver original" : "Traducir";
+    btn.lastChild.textContent = on ? t("tr.original") : t("tr.button");
   };
-  const show = (text, via) => {
+  const show = (title, summary, via) => {
     helpEl?.remove(); helpEl = null;
-    link.textContent = text; link.setAttribute("lang", tgt);
+    link.textContent = title; link.setAttribute("lang", tgt);
+    if (sumEl && summary) sumEl.textContent = summary;
     if (!origEl) origEl = h("p", { class: "story-orig" },
-      h("span", { class: "tr-tag", title: `Traducción automática ${VIA_LABEL[via] || ""}`.trim() }, "Traducido"), " ",
+      h("span", { class: "tr-tag", title: t("tr.tagTitle", { via: viaLabel(via) }).trim() }, t("tr.tag")), " ",
       h("span", { lang: a.lang }, original));
     if (!origEl.isConnected) titleEl.after(origEl);
     row.classList.add("translated");
@@ -255,6 +255,7 @@ function attachTranslation(row, titleEl, link, a, ctx, tgt) {
   };
   const hide = () => {
     link.textContent = original; link.setAttribute("lang", a.lang);
+    if (sumEl) sumEl.textContent = a.summary || "";
     origEl?.remove(); helpEl?.remove(); helpEl = null;
     row.classList.remove("translated");
     setBtn(false);
@@ -263,22 +264,21 @@ function attachTranslation(row, titleEl, link, a, ctx, tgt) {
     helpEl?.remove();
     const needsSettings = ["disabled", "unsupported", "quota", "slow"].includes(code);
     helpEl = h("p", { class: "tr-help", role: "status" }, errorMessage(code), " ",
-      h("a", { href: googleLink(a.url, tgt), target: "_blank", rel: "noopener noreferrer" }, "Abrir la noticia traducida en Google"),
-      needsSettings && [" · ", h("button", { class: "tr-link", type: "button", onclick: () => document.getElementById("settings-btn")?.click() }, "Ajustes")]);
+      h("a", { href: googleLink(a.url, tgt), target: "_blank", rel: "noopener noreferrer" }, t("tr.google")),
+      needsSettings && [" · ", h("button", { class: "tr-link", type: "button", onclick: () => document.getElementById("settings-btn")?.click() }, t("tr.settings"))]);
     (origEl?.isConnected ? origEl : titleEl).after(helpEl);
   };
   const run = async (manual) => {
-    if (a.tr && ctx.trLang === tgt) { show(a.tr, "server"); return; }
+    if (hasServerTr(a, tgt)) { show(a.trTitle, a.trSummary, "server"); return; }
     btn.setAttribute("aria-busy", "true");
     const r = await translate(original, a.lang, tgt, { onStatus: manual ? toast : undefined });
     btn.removeAttribute("aria-busy");
-    if (r.text) show(r.text, r.via);
-    else if (manual) help(r.error);
-    else warnOnce(r.error);
+    if (r.text) show(r.text, "", r.via);
+    else if (manual) help(r.error);               // en modo automático se deja el original, sin avisos
   };
   btn.addEventListener("click", () => { if (row.classList.contains("translated")) hide(); else run(true); });
   if (settings.get().translate) {
-    if (a.tr && ctx.trLang === tgt) show(a.tr, "server");
+    if (hasServerTr(a, tgt)) show(a.trTitle, a.trSummary, "server");
     else whenVisible(row, () => run(false));
   }
 }
@@ -289,11 +289,9 @@ export function articleRow(a, ctx) {
   const side = ctx.sides?.get(a.side);
   const link = h("a", { href: safeUrl(a.url), target: "_blank", rel: "noopener noreferrer", lang: a.lang }, a.title);
   const titleEl = h("h3", { class: "story-title" }, link);
+  const sumEl = s.summaries && a.summary && !ctx.compact ? h("p", { class: "story-sum" }, a.summary) : null;
   const row = h("article", { class: `story${readStore.has(a.id) ? " read" : ""}${side ? ` has-side ${sideClass(side.color)}` : ""}`, dataset: { id: a.id } },
-    h("div", { class: "story-body" },
-      titleEl,
-      meta(a, src, ctx),
-      s.summaries && a.summary && !ctx.compact && h("p", { class: "story-sum" }, a.summary)),
+    h("div", { class: "story-body" }, titleEl, meta(a, src, ctx), sumEl),
     s.images && a.image && !ctx.compact && h("a", { class: "story-thumb", href: safeUrl(a.url), target: "_blank", rel: "noopener noreferrer", tabindex: "-1", "aria-hidden": "true" },
       h("img", { src: a.image, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", width: "160", height: "100",
         onerror: (e) => e.target.closest(".story-thumb")?.remove() })),
@@ -301,7 +299,8 @@ export function articleRow(a, ctx) {
   const mark = () => { readStore.mark(a.id); row.classList.add("read"); };
   link.addEventListener("click", mark);
   link.addEventListener("auxclick", mark);
-  if (needsTranslation(a, s.translateTo)) attachTranslation(row, titleEl, link, a, ctx, s.translateTo);
+  const lang = getLang();
+  if (needsTranslation(a, lang)) attachTranslation(row, titleEl, link, sumEl, a, lang);
   return row;
 }
 
@@ -311,33 +310,36 @@ export function clusterRow(g, ctx) {
   if (g.sources < 2) return row;
   row.classList.add("has-cluster");
   const rest = g.members.filter((m) => m !== g.lead);
+  const lang = getLang();
+  const auto = settings.get().translate;
   const list = h("ul", { class: "versions", hidden: true },
     rest.map((m) => {
       const src = ctx.sources[m.source] || {};
       const side = ctx.sides?.get(m.side);
+      const useTr = auto && hasServerTr(m, lang);
       return h("li", { class: side ? sideClass(side.color) : "" },
         side && sideMark(side.color),
         h("span", { class: "srcline" }, h("span", { class: "src" }, src.name || hostOf(m.url)), leanBadge(src)),
-        h("a", { href: safeUrl(m.url), target: "_blank", rel: "noopener noreferrer", lang: m.lang, onclick: () => readStore.mark(m.id) }, m.title),
+        h("a", { href: safeUrl(m.url), target: "_blank", rel: "noopener noreferrer", lang: useTr ? lang : m.lang, title: useTr ? t("tr.originalTitle", { text: m.title }) : null,
+          onclick: () => readStore.mark(m.id) }, useTr ? m.trTitle : m.title),
         h("time", { datetime: m.published, title: absTime(m.published) }, relTime(m.published)));
     }));
   const names = [...new Set(g.members.map((m) => (ctx.sources[m.source] || {}).name).filter(Boolean))];
-  const preview = names.length > 3 ? `${names.slice(0, 2).join(", ")} y ${names.length - 2} más` : names.join(", ");
+  const preview = names.length > 3 ? t("ui.andMore", { names: names.slice(0, 2).join(", "), n: names.length - 2 }) : names.join(", ");
   const btn = h("button", { class: "versions-toggle", type: "button", "aria-expanded": "false" },
-    h("strong", null, `${g.sources} medios`), h("span", { class: "preview" }, preview), icon("chevron"));
+    h("strong", null, tn("count.sources", g.sources)), h("span", { class: "preview" }, preview), icon("chevron"));
   let translated = false;
   btn.addEventListener("click", () => {
     const open = btn.getAttribute("aria-expanded") !== "true";
     btn.setAttribute("aria-expanded", String(open));
     list.hidden = !open;
-    const tgt = settings.get().translateTo;
-    if (open && !translated && settings.get().translate) {
+    if (open && !translated && auto) {
       translated = true;
       rest.forEach(async (m, i) => {
-        if (!needsTranslation(m, tgt)) return;
-        const r = await translate(m.title, m.lang, tgt);
+        if (!needsTranslation(m, lang) || hasServerTr(m, lang)) return;
+        const r = await translate(m.title, m.lang, lang);
         const a = list.querySelectorAll("li a")[i];
-        if (r.text && a) { a.textContent = r.text; a.setAttribute("lang", tgt); a.title = `Original: ${m.title}`; }
+        if (r.text && a) { a.textContent = r.text; a.setAttribute("lang", lang); a.title = t("tr.originalTitle", { text: m.title }); }
       });
     }
   });
@@ -356,7 +358,7 @@ export function storyList(items, ctx, { pageSize = 30, grouped = true } = {}) {
     list.append(...slice.map((g) => (grouped ? clusterRow(g, ctx) : articleRow(g, ctx))));
     shown += slice.length;
     more.hidden = shown >= items.length;
-    more.textContent = `Mostrar más (${items.length - shown} restantes)`;
+    more.textContent = t("ui.showMore", { n: items.length - shown });
   };
   more.addEventListener("click", renderMore);
   renderMore();
@@ -401,10 +403,10 @@ function dropdown({ label, items, selected, onToggle, searchable }) {
     });
     const list = panel.querySelector(".dd-list") || panel.appendChild(h("div", { class: "dd-list" }));
     clear(list).append(...rows);
-    if (!rows.length) list.append(h("p", { class: "muted pad" }, "Sin resultados"));
+    if (!rows.length) list.append(h("p", { class: "muted pad" }, t("f.noResults")));
   };
   if (searchable) {
-    const inp = h("input", { type: "search", class: "dd-search", placeholder: "Buscar…", "aria-label": `Buscar en ${label}` });
+    const inp = h("input", { type: "search", class: "dd-search", placeholder: t("f.searchDd"), "aria-label": t("f.searchIn", { label }) });
     inp.addEventListener("input", () => render(inp.value));
     panel.append(inp);
   }
@@ -431,49 +433,49 @@ export function filterBar(state, opts) {
   const countEl = h("p", { class: "result-count", "aria-live": "polite" });
   const update = () => {
     const n = opts.shown();
-    countEl.textContent = n === opts.total ? `${plural(opts.total, "noticia", "noticias")}` : `${n.toLocaleString("es")} de ${plural(opts.total, "noticia", "noticias")}`;
+    countEl.textContent = n === opts.total ? tn("count.news", opts.total) : t("f.shownOf", { n: fmtNumber(n), total: tn("count.news", opts.total) });
   };
   const changed = () => { opts.onChange(); update(); };
   const set = (patch, rebuild = true) => { Object.assign(state, patch); if (rebuild) build(); changed(); };
 
   function build() {
     clear(root);
-    const input = h("input", { type: "search", class: "search", name: "q", value: state.q, placeholder: features.searchPlaceholder || "Filtrar titulares", "aria-label": "Filtrar titulares", autocomplete: "off", spellcheck: "false" });
-    let t;
-    input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { state.q = input.value.trim(); changed(); syncClear(); }, 160); });
+    const input = h("input", { type: "search", class: "search", name: "q", value: state.q, placeholder: features.searchPlaceholder || t("f.filter"), "aria-label": t("f.filter"), autocomplete: "off", spellcheck: "false" });
+    let timer;
+    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { state.q = input.value.trim(); changed(); syncClear(); }, 160); });
     const clearBtn = h("button", { type: "button", class: "btn ghost", hidden: true, onclick: () => {
       Object.assign(state, { q: "", cat: [], src: [], kind: [], lang: [], side: [], lean: [], hours: 0, img: false }); build(); changed(); } },
-      icon("close"), "Quitar filtros");
+      icon("close"), t("f.clear"));
     const syncClear = () => { clearBtn.hidden = activeFilterCount(state) === 0; };
 
     const top = h("div", { class: "f-row" },
       h("label", { class: "search-wrap" }, icon("search"), input),
-      features.hours !== false && segmented("Periodo", WINDOWS, state.hours, (v) => set({ hours: v })),
-      features.sort !== false && segmented("Orden", [["relevance", "Relevancia"], ["recent", "Recientes"]], state.sort, (v) => set({ sort: v })));
+      features.hours !== false && segmented(t("f.period"), WINDOWS.map((v) => [v, windowLabel(v)]), state.hours, (v) => set({ hours: v })),
+      features.sort !== false && segmented(t("f.order"), [["relevance", t("f.relevance")], ["recent", t("f.recent")]], state.sort, (v) => set({ sort: v })));
 
-    const cats = facets.cat.length > 1 && features.cat !== false && h("div", { class: "chips", role: "group", "aria-label": "Secciones" },
-      facets.cat.map((c) => chip(CATEGORY_LABEL[c.id] || c.id, state.cat.includes(c.id), () => set({ cat: toggleIn(state.cat, c.id) }), h("span", { class: "n" }, String(c.count)))));
+    const cats = facets.cat.length > 1 && features.cat !== false && h("div", { class: "chips", role: "group", "aria-label": t("f.sections") },
+      facets.cat.map((c) => chip(categoryLabel(c.id), state.cat.includes(c.id), () => set({ cat: toggleIn(state.cat, c.id) }), h("span", { class: "n" }, String(c.count)))));
 
     const dds = [];
     if (features.src !== false && facets.src.length > 1)
-      dds.push(dropdown({ label: "Medios", searchable: facets.src.length > 8, selected: state.src, onToggle: (id) => set({ src: toggleIn(state.src, id) }, false),
+      dds.push(dropdown({ label: t("f.sources"), searchable: facets.src.length > 8, selected: state.src, onToggle: (id) => set({ src: toggleIn(state.src, id) }, false),
         items: facets.src.map((s) => ({ id: s.id, count: s.count, label: (sources[s.id] || {}).name || s.id })) }));
     if (features.kind !== false && facets.kind.length > 1)
-      dds.push(dropdown({ label: "Tipo de medio", selected: state.kind, onToggle: (id) => set({ kind: toggleIn(state.kind, id) }, false),
-        items: facets.kind.map((s) => ({ id: s.id, count: s.count, label: KINDS[s.id] || s.id })) }));
+      dds.push(dropdown({ label: t("f.kind"), selected: state.kind, onToggle: (id) => set({ kind: toggleIn(state.kind, id) }, false),
+        items: facets.kind.map((s) => ({ id: s.id, count: s.count, label: kindLabel(s.id) })) }));
     if (features.lean !== false && facets.lean && facets.lean.some((l) => l.id !== NONE) && facets.lean.length > 1)
-      dds.push(dropdown({ label: "Orientación", selected: state.lean, onToggle: (id) => set({ lean: toggleIn(state.lean, id) }, false),
-        items: facets.lean.map((s) => ({ id: s.id, count: s.count, label: LEAN_LABEL[s.id] || s.id })) }));
+      dds.push(dropdown({ label: t("f.lean"), selected: state.lean, onToggle: (id) => set({ lean: toggleIn(state.lean, id) }, false),
+        items: facets.lean.map((s) => ({ id: s.id, count: s.count, label: leanLabel(s.id) })) }));
     if (features.lang !== false && facets.lang.length > 1)
-      dds.push(dropdown({ label: "Idioma", selected: state.lang, onToggle: (id) => set({ lang: toggleIn(state.lang, id) }, false),
-        items: facets.lang.map((s) => ({ id: s.id, count: s.count, label: LANG_NAMES[s.id] || s.id.toUpperCase() })) }));
+      dds.push(dropdown({ label: t("f.language"), selected: state.lang, onToggle: (id) => set({ lang: toggleIn(state.lang, id) }, false),
+        items: facets.lang.map((s) => ({ id: s.id, count: s.count, label: langName(s.id) })) }));
 
     const toggles = [];
-    if (features.group !== false) toggles.push(chip("Agrupar sucesos", state.group, () => set({ group: !state.group })));
-    if (features.img !== false) toggles.push(chip("Solo con imagen", state.img, () => set({ img: !state.img })));
-    if (features.translate !== false && facets.lang.some((l) => l.id !== settings.get().translateTo))
-      toggles.push(chip("Traducir titulares", settings.get().translate, () => { settings.set({ translate: !settings.get().translate }); build(); changed(); }));
-    toggles.push(chip("Ocultar leídas", settings.get().hideRead, () => { settings.set({ hideRead: !settings.get().hideRead }); build(); changed(); }));
+    if (features.group !== false) toggles.push(chip(t("f.group"), state.group, () => set({ group: !state.group })));
+    if (features.img !== false) toggles.push(chip(t("f.images"), state.img, () => set({ img: !state.img })));
+    if (features.translate !== false && facets.lang.some((l) => l.id !== getLang()))
+      toggles.push(chip(t("f.translate"), settings.get().translate, () => { settings.set({ translate: !settings.get().translate }); build(); changed(); }));
+    toggles.push(chip(t("f.hideRead"), settings.get().hideRead, () => { settings.set({ hideRead: !settings.get().hideRead }); build(); changed(); }));
 
     const bottom = h("div", { class: "f-row multi" }, dds, h("span", { class: "grow" }), toggles);
     const foot = h("div", { class: "f-foot" }, countEl, clearBtn,
@@ -481,8 +483,8 @@ export function filterBar(state, opts) {
         const qs = serializeFilters(state);
         const base = location.href.split("?")[0];
         await copyText(qs ? `${base}?${qs}` : base);
-        toast("Enlace a esta vista copiado");
-      } }, icon("link"), "Copiar enlace"));
+        toast(t("f.linkCopied"));
+      } }, icon("link"), t("f.copyLink")));
     root.append(top, cats || "", bottom, foot);
     syncClear();
     update();

@@ -1,13 +1,13 @@
-// Traducción de titulares. Tres vías, de más a menos privada:
-//   1. «server»  : traducción ya incluida en los datos (la hace el pipeline si hay clave; ver scripts/atlas/translate.py).
+// Traducción de titulares. Tres vías, de más a menos cómoda:
+//   1. «server»  : traducción ya incluida en los datos (la hace el pipeline con un modelo local; ver scripts/atlas/translate.py).
+//                  Se carga en store.js (withTranslations) y se muestra desde ui.js: este módulo solo cubre las vías 2 y 3.
 //   2. «device»  : API Translator del navegador (Chrome 138+ y Edge de escritorio). Se hace en el propio equipo: nada sale de él.
 //   3. «online»  : servicio MyMemory, SOLO si la persona lo activa en Ajustes (se envían los titulares a un tercero).
 // Si ninguna funciona, la interfaz ofrece abrir la noticia traducida con Google Traductor (un enlace, sin enviar nada antes de pulsar).
 // Este módulo no toca el DOM; se prueba con `node --test`.
 
 import { settings, trStorage } from "./store.js";
-
-export const TARGETS = [["es", "Español"], ["en", "Inglés"], ["fr", "Francés"], ["de", "Alemán"], ["pt", "Portugués"], ["it", "Italiano"]];
+import { t } from "./i18n.js";
 
 export const ONLINE = {
   endpoint: "https://api.mymemory.translated.net/get",
@@ -96,7 +96,7 @@ async function viaDevice(text, from, to, onStatus) {
     // Para descargar el modelo de un par de idiomas el navegador exige un gesto del usuario.
     if (avail !== "available" && !hasGesture()) return { error: "gesture" };
     try {
-      if (avail !== "available") onStatus?.("Descargando el modelo de idioma (solo la primera vez)…");
+      if (avail !== "available") onStatus?.(t("tr.downloading"));
       tr = await createTranslator({ sourceLanguage: from, targetLanguage: to }, LIMITS.downloadIdleMs);
     } catch (e) {
       if (e?.message === "timeout") return { error: "slow" };          // puede acabar de descargarse luego: no se descarta el par
@@ -170,16 +170,16 @@ export async function translate(text, from, to, { onStatus } = {}) {
 /** ¿Hay que ofrecer traducción para este titular? */
 export const needsTranslation = (a, target) => !!(a && a.title && a.lang && target && a.lang !== target);
 
-export const VIA_LABEL = { server: "en el servidor", device: "en tu dispositivo", online: `con ${ONLINE.name}`, cache: "guardada en este navegador" };
+export const viaLabel = (via) => (["server", "device", "online", "cache"].includes(via) ? t(`tr.via.${via}`) : "");
 
 export function errorMessage(code) {
   switch (code) {
-    case "gesture": return "Pulsa el botón de traducir de este titular para descargar el modelo de idioma (se hace una sola vez).";
-    case "quota": return "Se agotó el límite diario del servicio de traducción en línea.";
-    case "slow": return "La descarga del modelo de idioma no avanza. Prueba de nuevo más tarde o usa otra vía.";
+    case "gesture": return t("tr.err.gesture");
+    case "quota": return t("tr.err.quota");
+    case "slow": return t("tr.err.slow");
     case "disabled":
-    case "unsupported": return "Este navegador no puede traducir en el dispositivo y la traducción en línea está desactivada.";
-    case "unavailable": return "El navegador no tiene traducción disponible para este idioma.";
-    default: return "No se pudo traducir este titular.";
+    case "unsupported": return t("tr.err.unsupported");
+    case "unavailable": return t("tr.err.unavailable");
+    default: return t("tr.err.failed");
   }
 }

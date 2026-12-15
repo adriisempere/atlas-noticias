@@ -85,7 +85,14 @@ img { max-width: 100%; display: block; }
 .brand svg .d1 { opacity: 0.55; } .brand svg .d2 { opacity: 0.3; } .brand svg .d3 { opacity: 0.8; }
 :root[data-theme="dark"] .brand svg rect { fill: var(--sea); }
 .gsearch { grid-area: search; justify-self: end; width: min(100%, 26rem); }
-.top-actions { grid-area: actions; display: flex; gap: 0.25rem; }
+.top-actions { grid-area: actions; display: flex; gap: 0.25rem; align-items: center; }
+.lang-slot .select { padding: 0.35rem 0.4rem; font-size: var(--fs-1); font-weight: 600; color: var(--ink-2); background: transparent; border-color: transparent; cursor: pointer; max-width: 7.5rem; }
+.lang-slot .select:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); color: var(--ink); }
+.lang-slot .select:focus-visible { border-color: var(--rule-strong); }
+@media (max-width: 599px) {
+  .top-in { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand . actions" "search search search" "nav nav nav"; }
+  .gsearch { justify-self: stretch; width: 100%; }
+}
 .nav { grid-area: nav; display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; margin-inline: -0.25rem; }
 .nav a { padding: 0.55rem 0.7rem 0.6rem; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: var(--fs-1); border-bottom: 3px solid transparent; white-space: nowrap; display: inline-flex; gap: 0.4rem; align-items: center; }
 .nav a:hover { color: var(--ink); }

@@ -2,23 +2,25 @@
 // La intensidad del color indica cuántas noticias se publicaron en las últimas 24 h.
 
 import { h, clear, icon, safeUrl } from "./ui.js";
-import { fold, relTime, plural } from "./filters.js";
+import { fold, relTime } from "./filters.js";
 import { settings } from "./store.js";
+import { t, tn, getLang, countryName, regionName } from "./i18n.js";
 
 const COLS = 26, ROWS = 13;
 
 export function countryFinder(index, { onChange }) {
   const state = { q: "", region: "" };
-  const input = h("input", { type: "search", class: "search", placeholder: "Buscar país", "aria-label": "Buscar país", autocomplete: "off", spellcheck: "false" });
-  const chips = h("div", { class: "chips", role: "group", "aria-label": "Regiones" });
+  const input = h("input", { type: "search", class: "search", placeholder: t("map.findCountry"), "aria-label": t("map.findCountry"), autocomplete: "off", spellcheck: "false" });
+  const chips = h("div", { class: "chips", role: "group", "aria-label": t("map.regions") });
 
-  const matches = (c) => (!state.q || fold(c.name).includes(fold(state.q)) || c.code.toLowerCase() === state.q.toLowerCase())
+  // Se busca tanto por el nombre en el idioma actual como por el nombre español de los datos y por el código.
+  const matches = (c) => (!state.q || fold(countryName(c.code, c.name)).includes(fold(state.q)) || fold(c.name).includes(fold(state.q)) || c.code.toLowerCase() === state.q.toLowerCase())
     && (!state.region || c.region === state.region);
 
   const buildChips = () => {
     clear(chips);
     for (const r of ["", ...index.regions]) {
-      const b = h("button", { class: "chip", type: "button", "aria-pressed": String(state.region === r) }, r || "Todo el mundo");
+      const b = h("button", { class: "chip", type: "button", "aria-pressed": String(state.region === r) }, r ? regionName(r) : t("map.allWorld"));
       b.addEventListener("click", () => { state.region = r; buildChips(); onChange(state, matches); });
       chips.append(b);
     }
@@ -40,23 +42,23 @@ export function tileMap(index, finder) {
   // 4 niveles discretos: así el color del texto siempre contrasta con el fondo de la casilla
   const level = (n) => { if (!n) return 0; const r = Math.sqrt(n / max); return r < 0.35 ? 0.16 : r < 0.6 ? 0.32 : r < 0.85 ? 0.5 : 1; };
   const tip = h("div", { class: "tile-tip", role: "tooltip", hidden: true });
-  const map = h("div", { class: "tilemap", role: "group", "aria-label": "Mapa de países; el color indica el número de noticias de las últimas 24 horas" });
+  const map = h("div", { class: "tilemap", role: "group", "aria-label": t("map.aria") });
   const tiles = new Map();
 
   for (const c of index.countries) {
     if (!c.tile) continue;
     const heat = level(c.count24h);
     const a = h("a", { class: `tile${heat === 1 ? " hot" : ""}${c.sources_ok === 0 ? " dead" : ""}`, href: `#/pais/${c.code}`,
-      "aria-label": `${c.name}: ${plural(c.count24h, "noticia", "noticias")} en 24 horas${c.conflicts.length ? ", con conflicto armado" : ""}` },
+      "aria-label": t(c.conflicts.length ? "map.tileConflict" : "map.tile", { name: countryName(c.code, c.name), news: tn("count.news", c.count24h) }) },
       h("span", { class: "code" }, c.code), c.conflicts.length > 0 && h("span", { class: "ring", "aria-hidden": "true" }));
     a.style.gridColumn = String(c.tile[0] + 1);
     a.style.gridRow = String(c.tile[1] + 1);
     a.style.setProperty("--h", heat.toFixed(3));
     const show = () => {
       clear(tip).append(
-        h("strong", null, c.name),
-        h("span", { class: "tip-n" }, plural(c.count24h, "noticia", "noticias") + " en 24 h"),
-        c.top && h("span", { class: "tip-top" }, c.top.title),
+        h("strong", null, countryName(c.code, c.name)),
+        h("span", { class: "tip-n" }, t("map.tip24", { news: tn("count.news", c.count24h) })),
+        c.top && h("span", { class: "tip-top" }, c.top.tr?.[getLang()] || c.top.title),
         c.top && h("span", { class: "tip-src" }, `${c.top.source}, ${relTime(c.top.published)}`));
       tip.hidden = false;
       const left = a.offsetLeft + a.offsetWidth / 2;
@@ -75,10 +77,10 @@ export function tileMap(index, finder) {
   map.append(tip);
 
   const legend = h("div", { class: "map-legend", "aria-hidden": "true" },
-    h("span", null, "Menos noticias"),
+    h("span", null, t("map.legendLess")),
     h("span", { class: "ramp" }, [0, 0.16, 0.32, 0.5, 1].map((v) => { const sw = h("span", { class: "sw" }); sw.style.setProperty("--h", String(v)); return sw; })),
-    h("span", null, "Más noticias"),
-    h("span", { class: "ring-key" }, h("span", { class: "ring" }), "Conflicto armado"));
+    h("span", null, t("map.legendMore")),
+    h("span", { class: "ring-key" }, h("span", { class: "ring" }), t("map.conflict")));
 
   const apply = (matches) => {
     for (const c of index.countries) tiles.get(c.code)?.classList.toggle("dim", !matches(c));
@@ -90,17 +92,17 @@ export function countryList(index) {
   const root = h("div", { class: "country-list" });
   const rows = new Map();
   for (const region of index.regions) {
-    const list = index.countries.filter((c) => c.region === region).sort((a, b) => a.name.localeCompare(b.name, "es"));
+    const list = index.countries.filter((c) => c.region === region).sort((a, b) => countryName(a.code, a.name).localeCompare(countryName(b.code, b.name), getLang()));
     if (!list.length) continue;
     const ul = h("ul", null, list.map((c) => {
       const li = h("li", null, h("a", { href: `#/pais/${c.code}` },
-        h("span", { class: "nm" }, c.name),
-        c.conflicts.length > 0 && h("span", { class: "ring", title: "Conflicto armado", role: "img", "aria-label": "con conflicto armado" }),
+        h("span", { class: "nm" }, countryName(c.code, c.name)),
+        c.conflicts.length > 0 && h("span", { class: "ring", title: t("map.conflict"), role: "img", "aria-label": t("map.withConflict") }),
         h("span", { class: "n" }, String(c.count24h))));
       rows.set(c.code, li);
       return li;
     }));
-    root.append(h("section", { "data-region": region }, h("h3", null, region), ul));
+    root.append(h("section", { "data-region": region }, h("h3", null, regionName(region)), ul));
   }
   const apply = (matches) => {
     for (const c of index.countries) { const li = rows.get(c.code); if (li) li.hidden = !matches(c); }
@@ -116,7 +118,7 @@ export function mapModeToggle(onPick) {
     b.addEventListener("click", () => { settings.set({ mapView: v }); onPick(v); for (const x of b.parentElement.children) x.setAttribute("aria-pressed", String(x === b)); });
     return b;
   };
-  return h("div", { class: "segmented icons", role: "group", "aria-label": "Vista de países" }, mk("map", "Ver como mapa", "grid"), mk("list", "Ver como lista", "list"));
+  return h("div", { class: "segmented icons", role: "group", "aria-label": t("map.viewAria") }, mk("map", t("map.viewMap"), "grid"), mk("list", t("map.viewList"), "list"));
 }
 
 export { safeUrl };

@@ -1,37 +1,21 @@
 // Lógica pura (sin DOM) de filtrado, orden, agrupación y formato. Se prueba con `node --test`.
 
 import { LEAN_IDS, NONE, leanGroup } from "./lean.js";
+import { t, tn, getLang, langName as i18nLangName, fmtDate } from "./i18n.js";
 
-export const CATEGORIES = [
-  ["politica", "Política"], ["economia", "Economía"], ["internacional", "Internacional"],
-  ["sociedad", "Sociedad"], ["deportes", "Deportes"], ["tecnologia", "Tecnología"],
-  ["ciencia", "Ciencia"], ["salud", "Salud"], ["cultura", "Cultura"],
-  ["opinion", "Opinión"], ["general", "General"],
-];
-export const CATEGORY_LABEL = Object.fromEntries(CATEGORIES);
+export const CATEGORIES = ["politica", "economia", "internacional", "sociedad", "deportes", "tecnologia", "ciencia", "salud", "cultura", "opinion", "general"];
+/** Nombre de una sección en el idioma actual; si el id no es conocido devuelve `fallback` (o el propio id). */
+export const categoryLabel = (id, fallback) => (CATEGORIES.includes(id) ? t(`cat.${id}`) : (fallback ?? id));
 
-export const KINDS = {
-  private: "Privado", public: "Público", state: "Estatal", agency: "Agencia",
-  independent: "Independiente", unknown: "Otro",
-};
-export const KIND_HELP = {
-  private: "Medio de propiedad privada",
-  public: "Medio público con independencia editorial reconocida",
-  state: "Medio financiado o controlado por un Estado o un gobierno",
-  agency: "Agencia de noticias",
-  independent: "Medio independiente, normalmente sin ánimo de lucro o en el exilio",
-  unknown: "Medio detectado en Google News, sin clasificar",
-};
+export const KIND_IDS = ["private", "public", "state", "agency", "independent", "unknown"];
+export const kindLabel = (id) => t(`kind.${KIND_IDS.includes(id) ? id : "unknown"}`);
+export const kindHelp = (id) => t(`kindHelp.${KIND_IDS.includes(id) ? id : "unknown"}`);
 
-export const WINDOWS = [[0, "Todo"], [6, "6 h"], [24, "24 h"], [72, "3 días"], [168, "7 días"]];
+/** Ventanas de tiempo (horas; 0 = todo). */
+export const WINDOWS = [0, 6, 24, 72, 168];
+export const windowLabel = (h) => t(`win.${h || "all"}`);
 
-export const LANG_NAMES = {
-  es: "Español", en: "Inglés", fr: "Francés", de: "Alemán", pt: "Portugués", it: "Italiano", ru: "Ruso",
-  ar: "Árabe", fa: "Persa", he: "Hebreo", uk: "Ucraniano", tr: "Turco", zh: "Chino", ja: "Japonés",
-  ko: "Coreano", nl: "Neerlandés", pl: "Polaco", sv: "Sueco", no: "Noruego", da: "Danés", fi: "Finés",
-  el: "Griego", hi: "Hindi", id: "Indonesio", vi: "Vietnamita", th: "Tailandés", sw: "Suajili", ro: "Rumano",
-  cs: "Checo", hu: "Húngaro", bg: "Búlgaro", sr: "Serbio", hr: "Croata",
-};
+export const langName = i18nLangName;
 
 export const DEFAULT_FILTERS = Object.freeze({
   q: "", cat: [], src: [], kind: [], lang: [], side: [], lean: [], hours: 0, sort: "relevance", group: true, img: false,
@@ -64,7 +48,7 @@ export function filterArticles(arts, sources, filters = {}, now = Date.now()) {
     if (f.img && !a.image) return false;
     if (f.hideRead && read && read.has(a.id)) return false;
     if (terms.length) {
-      const hay = fold(`${a.title} ${a.summary || ""} ${s.name || ""}`);
+      const hay = fold(`${a.title} ${a.summary || ""} ${a.trTitle || ""} ${a.trSummary || ""} ${s.name || ""}`);
       if (!terms.every((t) => hay.includes(t))) return false;
     }
     return true;
@@ -180,7 +164,7 @@ export function parseFilters(search) {
   f.q = (p.get("q") || "").slice(0, 120);
   for (const k of LISTS) f[k] = (p.get(k) || "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 40);
   const h = Number(p.get("h"));
-  f.hours = WINDOWS.some(([v]) => v === h) ? h : 0;
+  f.hours = WINDOWS.includes(h) ? h : 0;
   f.sort = p.get("sort") === "recent" ? "recent" : "relevance";
   f.group = p.get("group") !== "0";
   f.img = p.get("img") === "1";
@@ -198,30 +182,41 @@ export function serializeFilters(f) {
   return p.toString();
 }
 
-// ── Formato ──
+// ── Formato (todo en el idioma actual de la interfaz) ──
 export function relTime(iso, now = Date.now()) {
-  const t = Date.parse(iso);
-  if (Number.isNaN(t)) return "";
-  const m = Math.round((now - t) / 60000);
-  if (m < 1) return "ahora";
-  if (m < 60) return `hace ${m} min`;
+  const ts = Date.parse(iso);
+  if (Number.isNaN(ts)) return "";
+  const m = Math.round((now - ts) / 60000);
+  if (m < 1) return t("time.now");
+  if (m < 60) return t("time.min", { n: m });
   const h = Math.round(m / 60);
-  if (h < 24) return `hace ${h} h`;
+  if (h < 24) return t("time.hour", { n: h });
   const d = Math.round(h / 24);
-  if (d < 2) return "ayer";
-  if (d < 8) return `hace ${d} días`;
-  return new Intl.DateTimeFormat("es", { day: "numeric", month: "short" }).format(t);
+  if (d < 2) return t("time.yesterday");
+  if (d < 8) return t("time.days", { n: d });
+  return fmtDate(ts, { day: "numeric", month: "short" });
 }
 
 export function absTime(iso) {
-  const t = Date.parse(iso);
-  if (Number.isNaN(t)) return "";
-  return new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(t);
+  const ts = Date.parse(iso);
+  if (Number.isNaN(ts)) return "";
+  return new Intl.DateTimeFormat(getLang(), { dateStyle: "medium", timeStyle: "short" }).format(ts);
 }
 
-export function plural(n, one, many) {
-  return `${n.toLocaleString("es")} ${n === 1 ? one : many}`;
+/** «5 noticias»: `key` es una clave de plural (count.news, count.headlines…). */
+export const count = (key, n) => tn(key, n);
+
+/** Traducciones del servidor ya cargadas: se copian a cada noticia (trTitle, trSummary, trLang). */
+export function applyTr(arts, items, lang) {
+  for (const a of arts) {
+    const e = items && items[a.id];
+    if (e && a.lang !== lang && (e[0] || e[1])) { a.trTitle = e[0] || ""; a.trSummary = e[1] || ""; a.trLang = lang; }
+    else { delete a.trTitle; delete a.trSummary; delete a.trLang; }
+  }
 }
+/** Título y resumen que se muestran (traducidos si hay traducción en el idioma actual y el ajuste está activo). */
+export const shownTitle = (a, lang, on = true) => (on && a.trLang === lang && a.trTitle ? a.trTitle : a.title);
+export const shownSummary = (a, lang, on = true) => (on && a.trLang === lang && a.trSummary ? a.trSummary : a.summary);
 
 export function hostOf(url) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; }

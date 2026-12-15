@@ -1,4 +1,6 @@
 // Preferencias, guardados y leídos (localStorage) + carga de datos JSON.
+import { t } from "./i18n.js";
+import { applyTr } from "./filters.js";
 
 const LS = (() => {
   try { const k = "__atlas"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return localStorage; } catch { return null; }
@@ -23,8 +25,9 @@ export const onChange = (fn) => { listeners.add(fn); return () => listeners.dele
 const emit = (what) => listeners.forEach((fn) => { try { fn(what); } catch { /* */ } });
 
 // ── Ajustes ──
+// lang vacío = usar el idioma del navegador (si es uno de los seis) o inglés.
 const DEFAULTS = { theme: "auto", density: "comfortable", images: true, summaries: true, hideRead: false, group: true, mapView: "auto", leanBadges: true,
-  translate: false, translateTo: "es", onlineTranslate: false };
+  lang: "", translate: true, onlineTranslate: false };
 let current = { ...DEFAULTS, ...read("atlas:settings", {}) };
 export const settings = {
   get: () => current,
@@ -83,12 +86,12 @@ export function getJSON(path, { fresh = false } = {}) {
   if (!fresh && cache.has(path)) return cache.get(path);
   const p = fetch(path, { cache: "no-cache" })
     .then(async (r) => {
-      if (!r.ok) throw new LoadError(`No se pudo cargar ${path} (HTTP ${r.status})`, r.status);
-      try { return await r.json(); } catch { throw new LoadError(`El fichero ${path} no es un JSON válido`, 0); }
+      if (!r.ok) throw new LoadError(t("err.load", { path, status: r.status }), r.status);
+      try { return await r.json(); } catch { throw new LoadError(t("err.json", { path }), 0); }
     })
     .catch((e) => {
       cache.delete(path);
-      throw e instanceof LoadError ? e : new LoadError("Sin conexión con el servidor de datos", 0);
+      throw e instanceof LoadError ? e : new LoadError(t("err.network"), 0);
     });
   cache.set(path, p);
   return p;
@@ -99,6 +102,25 @@ export const loadCountry = (code) => getJSON(`data/countries/${encodeURIComponen
 export const loadWorld = () => getJSON("data/world.json");
 export const loadConflict = (id) => getJSON(`data/conflicts/${encodeURIComponent(id)}.json`);
 export const loadSources = () => getJSON("data/sources.json");
+
+// ── Traducciones del servidor: data/tr/<idioma>/<ámbito>.json (ámbito = countries/ES, world, conflicts/<id>) ──
+/** Anota las noticias de `data` con su traducción al idioma `lang`, si el índice dice que existe. Nunca falla. */
+export async function withTranslations(data, scope, lang, index) {
+  if (!data?.articles) return data;
+  if (!index?.tr?.langs?.includes(lang)) { applyTr(data.articles, null, lang); return data; }
+  const shard = await getJSON(`data/tr/${lang}/${scope}.json`).catch(() => null);
+  applyTr(data.articles, shard?.items || null, lang);
+  return data;
+}
+
+/** Traducciones incluidas en el propio índice (titulares de la portada): a.tr = {idioma: [título, resumen]}. */
+export function applyInlineTr(arts, lang) {
+  for (const a of arts) {
+    const e = a.tr?.[lang];
+    if (e && a.lang !== lang) { a.trTitle = e[0] || ""; a.trSummary = e[1] || ""; a.trLang = lang; }
+    else { delete a.trTitle; delete a.trSummary; delete a.trLang; }
+  }
+}
 
 /** Carga todos los países con concurrencia limitada (para la búsqueda global). */
 export async function loadAllCountries(codes, onProgress, limit = 6) {

@@ -9,7 +9,8 @@ const SHELL = `atlas-shell-${BUILD}`;
 const DATA = "atlas-data-v1";
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "css/app.css", "icons/icon.svg",
-  "js/theme-init.js", "js/app.js", "js/filters.js", "js/store.js", "js/ui.js", "js/map.js", "js/lean.js", "js/translate.js",
+  "js/theme-init.js", "js/app.js", "js/filters.js", "js/store.js", "js/ui.js", "js/map.js", "js/lean.js", "js/translate.js", "js/i18n.js",
+  "js/lang/es.js", "js/lang/en.js", "js/lang/fr.js", "js/lang/de.js", "js/lang/pt.js", "js/lang/it.js",
   "js/views/common.js", "js/views/home.js", "js/views/scope.js", "js/views/conflicts.js", "js/views/misc.js",
 ];
 

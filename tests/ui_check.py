@@ -69,6 +69,21 @@ def main():
             page.route("https://demo.invalid/**", lambda r: r.fulfill(status=200, content_type="image/svg+xml", body=SVG))
             return page, errors
 
+        def wait_count(pg, selector, op, n, timeout=8000):
+            """Espera a que el número de elementos cumpla la condición (sondeo, sin evaluar texto: la CSP prohíbe eval)."""
+            import operator
+            f = {">=": operator.ge, "==": operator.eq}[op]
+            waited = 0
+            while waited <= timeout:
+                if f(pg.locator(selector).count(), n):
+                    return True
+                pg.wait_for_timeout(100)
+                waited += 100
+            return False
+
+        def wait_lang(pg, lang, timeout=5000):
+            pg.locator(f"html[lang='{lang}']").wait_for(state="attached", timeout=timeout)
+
         def go(page, hash_, wait=".page, .empty"):
             page.goto(f"{base}#{hash_}")
             page.wait_for_selector(wait, timeout=15000)
@@ -214,21 +229,21 @@ def main():
         print("== traducción")
         DEVICE_STUB = ("window.Translator = { availability: async () => 'available', "
                        "create: async () => ({ translate: async (t) => 'ES:' + t }) };")
+        NO_AUTO = "try { localStorage.setItem('atlas:settings', JSON.stringify({ translate: false })); } catch (e) {}"
 
         def first_tr_button(pg):
             return pg.locator(".story .tr-link:has-text('Traducir')").first
 
-        # a) en el dispositivo (API Translator simulada)
+        # a) en el dispositivo (API Translator simulada): por defecto se traduce solo al verlo
         page, errors = new_page()
         page.add_init_script(DEVICE_STUB)
         go(page, "/pais/FR", ".story")
-        check(page.locator(".story .tr-link").count() > 5, "los titulares en otro idioma tienen botón «Traducir»")
-        title0 = page.locator(".story .story-title a").first.inner_text()
-        first_tr_button(page).click()
-        page.wait_for_selector(".story.translated", timeout=5000)
+        check(wait_count(page, ".story.translated", ">=", 3), "se traducen al menos 3 titulares")
         row = page.locator(".story.translated").first
-        check(row.locator(".story-title a").inner_text() == "ES:" + title0, "el titular se sustituye por la traducción")
-        check(row.locator(".story-orig").inner_text().strip().endswith(title0), "el titular original sigue visible debajo")
+        check(row.locator(".story-title a").inner_text().startswith("ES:"), "los titulares en otro idioma se traducen solos al verlos")
+        orig = row.locator(".story-orig").inner_text().strip()
+        check(row.locator(".story-title a").inner_text() == "ES:" + orig.split(" ", 1)[-1] or orig.endswith(row.locator(".story-title a").inner_text()[3:]),
+              "el titular original sigue visible debajo")
         check(row.locator(".tr-tag").count() == 1 and "dispositivo" in (row.locator(".tr-tag").get_attribute("title") or ""),
               "la etiqueta «Traducido» indica que se tradujo en el dispositivo")
         check(row.locator(".tr-link").get_attribute("aria-pressed") == "true" and "Ver original" in row.locator(".tr-link").inner_text(),
@@ -236,46 +251,56 @@ def main():
         page.screenshot(path=str(shots / "traduccion-titular.png"))
         row.locator(".tr-link").click()
         page.wait_for_timeout(100)
-        check(page.locator(".story.translated").count() == 0 and page.locator(".story .story-title a").first.inner_text() == title0,
-              "«Ver original» restaura el titular")
-        # interruptor global y persistencia
-        chip = page.locator(".f-row .chip", has_text="Traducir titulares")
-        check(chip.count() == 1, "la barra de filtros ofrece «Traducir titulares»")
+        check(page.locator(".story:has(.tr-link[aria-pressed=true])").count() == page.locator(".story.translated").count(),
+              "«Ver original» restaura solo ese titular")
+        check(page.locator(".story.translated").first.locator(".story-title a").inner_text().startswith("ES:"), "el resto sigue traducido")
+        # interruptor global: apagarlo deja los originales y ofrece el botón; persiste al recargar
+        chip = page.locator(".f-row .chip", has_text="Traducir noticias")
+        check(chip.count() == 1 and chip.get_attribute("aria-pressed") == "true", "la barra de filtros ofrece «Traducir noticias», activo por defecto")
         chip.click()
-        page.wait_for_function("document.querySelectorAll('.story.translated').length >= 3", timeout=8000)
-        check(True, "")
-        page.screenshot(path=str(shots / "traduccion-auto.png"))
+        check(wait_count(page, ".story.translated", "==", 0, 5000), "al apagar el interruptor desaparecen las traducciones")
+        check(page.locator(".story .tr-link:has-text('Traducir')").count() > 5, "con el interruptor apagado quedan los botones manuales")
         page.reload(); page.wait_for_selector(".story")
-        page.wait_for_function("document.querySelectorAll('.story.translated').length >= 3", timeout=8000)
-        check(True, "")
+        page.wait_for_timeout(500)
+        check(page.locator(".story.translated").count() == 0, "el interruptor apagado persiste al recargar")
+        first_tr_button(page).click()
+        page.wait_for_selector(".story.translated", timeout=5000)
+        check(page.locator(".story.translated").count() == 1, "el botón manual traduce solo ese titular")
+        page.locator(".f-row .chip", has_text="Traducir noticias").click()
+        check(wait_count(page, ".story.translated", ">=", 3), "se traducen al menos 3 titulares")
+        page.screenshot(path=str(shots / "traduccion-auto.png"))
         # versiones de un suceso agrupado: se traducen al desplegar
         tog = page.locator(".versions-toggle").first
         if tog.count():
             tog.click()
-            page.wait_for_timeout(400)
+            page.wait_for_timeout(500)
             vers = page.locator(".versions:visible li a").first.inner_text()
             check(vers.startswith("ES:"), f"las versiones desplegadas también se traducen ({vers[:30]!r})")
         errs = [e for e in errors if "ZZ" not in e]
         check(not errs, f"traducción en dispositivo: errores de consola: {errs[:5]}")
         page.context.close()
 
-        # b) lo que ya está en el idioma de destino no ofrece traducción; cambiar el destino sí
+        # b) lo que ya está en el idioma de la interfaz no ofrece traducción; al cambiar de idioma sí
         page, errors = new_page()
         go(page, "/pais/ES", ".story")
         check(page.locator(".story .tr-link").count() == 0, "los titulares en español no ofrecen traducción al español")
-        check(page.locator(".f-row .chip", has_text="Traducir titulares").count() == 0, "sin idiomas ajenos no aparece el interruptor")
-        page.click("#settings-btn")
-        check(page.get_by_label("Traducir los titulares a", exact=True).count() == 1, "los ajustes permiten elegir el idioma de destino")
-        page.get_by_label("Traducir los titulares a", exact=True).select_option("en")
-        page.keyboard.press("Escape")
+        check(page.locator(".f-row .chip", has_text="Traducir noticias").count() == 0, "sin idiomas ajenos no aparece el interruptor")
+        check(page.locator("#lang-sel").count() == 1, "la cabecera tiene el selector de idioma")
+        page.locator("#lang-sel").select_option("en")
+        wait_lang(page, "en")
+        page.wait_for_selector(".story")
         page.wait_for_timeout(300)
-        check(page.locator(".story .tr-link").count() > 5, "al elegir otro idioma de destino aparecen los botones")
-        check(not errors, f"idioma de destino: errores de consola: {errors[:5]}")
+        check(page.locator(".story .tr-link").count() > 5, "al pasar a inglés, los titulares en español ofrecen traducción")
+        check(page.locator("h1").first.inner_text() == "Spain", f"el nombre del país se traduce ({page.locator('h1').first.inner_text()!r})")
+        check(not [e for e in errors if "demo.invalid" not in e], f"cambio de idioma: errores de consola: {errors[:5]}")
         page.context.close()
 
-        # c) sin traductor local ni servicio en línea: ayuda con enlace a Google y a Ajustes
+        # c) sin traductor local ni servicio en línea: la traducción automática falla en silencio; el botón manual explica y ofrece Google
         page, errors = new_page()
         go(page, "/pais/FR", ".story")
+        page.wait_for_timeout(900)
+        check(page.locator(".tr-help").count() == 0 and page.locator("#toasts .toast").count() == 0,
+              "la traducción automática fallida no muestra avisos ni ayudas")
         t1 = page.locator(".story .story-title a").first.inner_text()
         first_tr_button(page).click()
         page.wait_for_selector(".tr-help", timeout=5000)
@@ -293,6 +318,7 @@ def main():
 
         # d) servicio en línea (MyMemory) solo si la persona lo activa; la CSP lo permite; el cupo agotado se respeta
         page, errors = new_page()
+        page.add_init_script(NO_AUTO)
         calls = []
 
         def mymemory(route):
@@ -331,28 +357,48 @@ def main():
         check(not errs, f"traducción en línea: errores de consola/CSP: {errs[:5]}")
         page.context.close()
 
-        # e) traducción ya incluida en los datos (la hace el pipeline): no se llama a nadie
+        # e) traducciones ya incluidas en los datos (las hace el pipeline en data/tr/<idioma>/…): no se llama a nadie
         page, errors = new_page()
+        data_url = f"{base.rsplit('/', 1)[0]}/data"
 
-        def with_server_tr(route):
+        def with_tr_index(route):
             resp = route.fetch()
             d = resp.json()
-            d["tr_lang"] = "es"
-            for a in d["articles"]:
-                a["tr"] = "SRV: " + a["title"]
+            d["tr"] = {"langs": ["es", "en"], "model": "test", "generated": d["generated"], "stats": {}}
+            for a in d.get("world_top", []):
+                if a.get("lang") != "es":
+                    a["tr"] = {"es": ["INL: " + a["title"], ""]}
+            for c in d["countries"]:
+                if c.get("top") and c["top"].get("lang") not in (None, "es"):
+                    c["top"]["tr"] = {"es": "TIP: " + c["top"]["title"]}
             route.fulfill(response=resp, json=d)
 
-        page.route("**/data/countries/FR.json", with_server_tr)
+        def shard(route):
+            src = page.request.get(f"{data_url}/countries/FR.json").json()
+            items = {a["id"]: ["SRV: " + a["title"], "SRV resumen: " + (a.get("summary") or "")] for a in src["articles"]}
+            route.fulfill(status=200, content_type="application/json", body=__import__("json").dumps({"lang": "es", "scope": "countries/FR", "items": items}))
+
+        def empty_shard(route):
+            route.fulfill(status=200, content_type="application/json", body='{"lang":"es","items":{}}')
+
+        page.route("**/data/index.json", with_tr_index)
+        page.route("**/data/tr/es/countries/FR.json", shard)
+        page.route(lambda u: "/data/tr/es/" in u and not u.endswith("countries/FR.json"), empty_shard)
+        go(page, "/", ".hero")
+        page.wait_for_timeout(300)
+        inl = page.locator(".world .story .story-title a").all_inner_texts()
+        check(any(x.startswith("INL: ") for x in inl) or not any(a for a in inl), f"la portada usa las traducciones incluidas en el índice ({inl[:2]})")
         go(page, "/pais/FR", ".story")
-        t = page.locator(".story .story-title a").first.inner_text()
-        first_tr_button(page).click()
-        page.wait_for_selector(".story.translated", timeout=5000)
+        page.wait_for_timeout(300)
         row = page.locator(".story.translated").first
-        check(row.locator(".story-title a").inner_text().startswith("SRV: "), "se usa la traducción incluida en los datos")
+        check(row.count() == 1 and row.locator(".story-title a").inner_text().startswith("SRV: "), "se usa la traducción incluida en los datos")
+        check(row.locator(".story-sum").inner_text().startswith("SRV resumen: "), "el resumen también viene traducido")
         check("servidor" in (row.locator(".tr-tag").get_attribute("title") or ""), "la etiqueta indica que viene ya traducida del servidor")
-        page.locator(".f-row .chip", has_text="Traducir titulares").click()
-        page.wait_for_function("document.querySelectorAll('.story.translated').length >= 3", timeout=8000)
-        check(True, "")
+        check(page.locator(".story.translated").count() >= 10, "la mayoría de titulares ya vienen traducidos sin llamar a ningún traductor")
+        row.locator(".tr-link").click()
+        check(not page.locator(".story-sum").first.inner_text().startswith("SRV resumen"), "«Ver original» restaura también el resumen")
+        go(page, "/buscar?q=SRV", ".story")
+        check(page.locator(".story").count() > 3, "la búsqueda global también encuentra el texto traducido")
         check(not errors, f"traducción del servidor: errores de consola: {errors[:5]}")
         page.context.close()
 
@@ -363,11 +409,70 @@ def main():
         n_btn = page.locator(".story .tr-link").count()
         check(n_btn > 0, "el conflicto ofrece traducir los titulares de cada bando")
         overflow(page, "conflicto con botones de traducción (móvil)")
-        page.locator(".story .tr-link:has-text('Traducir')").first.click()
-        page.wait_for_selector(".story.translated", timeout=5000)
+        page.locator(".story").first.scroll_into_view_if_needed()      # en móvil las columnas quedan lejos: se traduce lo que se ve
+        page.wait_for_selector(".story.translated", timeout=8000)
         overflow(page, "conflicto con titular traducido (móvil)")
         page.screenshot(path=str(shots / "traduccion-movil.png"))
         check(not errors, f"traducción en móvil: errores de consola: {errors[:5]}")
+        page.context.close()
+
+        # ── idiomas de la interfaz ──
+        print("== idiomas")
+        import re
+        KEY_LEAK = re.compile(r"(?<![\w/.@-])(app|nav|foot|set|ban|err|time|count|cat|kind|kindHelp|win|lean|leanShort|grp|base|baseHelp|status|region|ui|pan|cross|tr|f|home|conf|map|scope|cx|cv|sv|sr|src|met|country|cf)\.[a-zA-Z][\w-]*(\.[\w-]+)*(?![\w.@-])")
+        EXPECT = {"es": ("Inicio", "Mundo"), "en": ("Home", "World"), "fr": ("Accueil", "Monde"), "de": ("Start", "Welt"), "pt": ("Início", "Mundo"), "it": ("Home", "Mondo")}
+        for dev, (w, h_, mobile) in [("escritorio", (1280, 900, False)), ("móvil", (390, 844, True))]:
+            page, errors = new_page(w, h_, "light", mobile)
+            go(page, "/", ".hero")
+            for lang, (home_txt, world_txt) in EXPECT.items():
+                page.locator("#lang-sel").select_option(lang)
+                wait_lang(page, lang)
+                page.wait_for_timeout(250)
+                nav = page.locator(".nav").inner_text()
+                check(home_txt in nav and world_txt in nav, f"{lang} ({dev}): la navegación está traducida ({nav!r})")
+                check(page.evaluate("JSON.parse(localStorage.getItem('atlas:settings')).lang") == lang, f"{lang}: el idioma se guarda")
+                for name, hash_, sel in [("portada", "/", ".hero"), ("país", "/pais/ES", ".story"), ("conflicto", "/conflicto/iran-eeuu-israel", ".side-col"),
+                                         ("conflictos", "/conflictos", ".conflict-card"), ("fuentes", "/fuentes", ".src-row"), ("guardados", "/guardados", ".empty"),
+                                         ("buscar", "/buscar", ".page")]:
+                    go(page, hash_, sel)
+                    txt = page.inner_text("body")
+                    leak = KEY_LEAK.search(txt)
+                    check(not leak, f"{lang} ({dev}) {name}: clave sin traducir en pantalla ({leak.group(0) if leak else ''})")
+                    overflow(page, f"{lang} {name} ({dev})")
+                if lang == "en":
+                    go(page, "/conflicto/gaza-israel", ".side-col")
+                    sides = " ".join(page.locator(".chips.sides .chip").all_inner_texts())
+                    check("Palestine" in sides and "International" in sides and "Palestina" not in sides, f"en: los bandos del conflicto salen traducidos ({sides!r})")
+                    check("Gaza – Israel" in page.inner_text("h1") and "Armed conflict" not in page.inner_text("h1") and "since 2023" in page.inner_text("main"),
+                          "en: la cabecera del conflicto sale traducida")
+                    go(page, "/", ".hero")
+                    check(page.locator(".tile").first.get_attribute("aria-label").count(" ") > 2, "en: las casillas del mapa tienen etiqueta accesible")
+                if lang in ("de", "fr") and not mobile:
+                    page.screenshot(path=str(shots / f"idioma-{lang}.png"))
+            page.screenshot(path=str(shots / f"idioma-{dev}.png"))
+            check(not [e for e in errors if "demo.invalid" not in e], f"idiomas ({dev}): errores de consola: {[e for e in errors if 'demo.invalid' not in e][:5]}")
+            page.context.close()
+
+        # el idioma se elige solo según el navegador y se puede cambiar desde los ajustes
+        for loc, want in [("fr-FR", "fr"), ("pt-BR", "pt"), ("ja-JP", "en"), ("de-AT", "de")]:
+            ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale=loc, service_workers="block")
+            pg = ctx.new_page()
+            pg.goto(f"{base}#/")
+            pg.wait_for_selector(".hero")
+            check(pg.evaluate("document.documentElement.lang") == want, f"con el navegador en {loc} la interfaz arranca en «{want}» (es {pg.evaluate('document.documentElement.lang')!r})")
+            ctx.close()
+        page, errors = new_page()
+        go(page, "/", ".hero")
+        page.click("#settings-btn")
+        check(page.locator("#set-lang").count() == 1, "los ajustes tienen el selector de idioma")
+        page.locator("#set-lang").select_option("it")
+        wait_lang(page, "it")
+        page.wait_for_timeout(300)
+        check("Impostazioni" in page.locator("dialog#settings").inner_text(), "el diálogo de ajustes se reconstruye en el idioma nuevo")
+        page.screenshot(path=str(shots / "ajustes-it.png"))
+        page.keyboard.press("Escape")
+        page.reload(); page.wait_for_selector(".hero")
+        check(page.evaluate("document.documentElement.lang") == "it", "el idioma elegido persiste al recargar")
         page.context.close()
 
         # ── PWA: service worker + modo sin conexión (copia del sitio con __BUILD__ sustituido, como en el despliegue) ──
